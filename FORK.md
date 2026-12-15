@@ -69,13 +69,16 @@ copies update themselves from these releases.
 
 ### One-time setup
 
-1. **Developer ID `.p12`**: open Keychain Access, then go to **My Certificates**. Select only
-   `Developer ID Application: Edward Kranz (G7M3U84J7A)`, then choose **File → Export Items…**. Save
-   the file with a password.
+1. **Developer ID `.p12`**: open Keychain Access, then go to the **My Certificates** tab, not the
+   **Certificates** tab. Select only `Developer ID Application: Edward Kranz (G7M3U84J7A)`, which has a
+   private key under its disclosure arrow, then choose **File → Export Items…**. Save the file with a
+   password. If you export from the **Certificates** tab, the file holds no private key, and the
+   script refuses it.
 2. **Notary API key**: go to App Store Connect, then **Users and Access → Integrations → Team Keys**.
    Create a key with **Developer** access, download `AuthKey_<id>.p8`, and note the issuer ID.
 3. Run the script. It creates the `release` environment, which deploys from `main` only, and sets the
-   six secrets. The update key comes from your login Keychain:
+   six secrets. The update key comes from your login Keychain. To replace only the Developer ID, pass
+   just the `.p12`:
 
    ```sh
    ./Scripts/edcast-release-secrets.sh ~/Desktop/DeveloperID.p12 ~/Downloads/AuthKey_ABC123.p8 <issuer-id>
