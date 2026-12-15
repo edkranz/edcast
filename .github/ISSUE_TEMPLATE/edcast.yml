@@ -1,0 +1,10 @@
+name: Edcast change
+description: For the owner. The factory builds it, reviews it and releases it.
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What should change?
+      description: Say what you want, or what happens and what should happen instead. Screenshots help.
+    validations:
+      required: true

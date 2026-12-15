@@ -1,0 +1,337 @@
+name: Factory
+
+# Edcast's software factory, first half: an issue opened by the owner becomes a pull request, which
+# factory-review.yml then checks, reviews, merges and releases. .software-factory/README.md
+#
+# Off switches: the repository variable FACTORY_ENABLED must be 'true'; an open issue labelled factory:incident
+# halts every new build; the label factory:skip excludes one issue.
+# The worker that runs Claude and the code it wrote has a read-only token. Only the fixed steps in the other
+# jobs push, comment or start workflows, and issue text reaches a shell only as data in a file or a variable.
+on:
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to build
+        required: true
+      repair:
+        description: Open factory PR to repair (leave empty for a new build)
+        required: false
+        default: ''
+      sync:
+        description: "'true' to merge main into that PR and resolve the conflicts instead"
+        required: false
+        default: ''
+
+permissions: {}
+
+env:
+  FACTORY_OWNER: edkranz
+  FACTORY_DAILY_CAP: '6'
+  LIMIT_RETRIES: '3'
+  GH_REPO: ${{ github.repository }}
+  ISSUE: ${{ inputs.issue || github.event.issue.number }}
+  REPAIR_PR: ${{ inputs.repair }}
+  SYNC: ${{ inputs.sync }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  gate:
+    name: Decide whether to build
+    # The repository is public, so anyone's issue or comment fires the event; only the owner's starts a job.
+    if: >-
+      github.repository == 'edkranz/edcast' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'issues' && github.actor == 'edkranz' && github.event.issue.user.login == 'edkranz') ||
+       (github.event_name == 'issue_comment' && github.event.comment.user.login == 'edkranz' &&
+        !github.event.issue.pull_request && contains(github.event.issue.labels.*.name, 'factory:needs-human')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One decision at a time, so two issues opened together cannot both miss the daily cap.
+    concurrency:
+      group: factory-gate
+      queue: max
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+      ref: ${{ steps.gate.outputs.ref }}
+      mode: ${{ steps.gate.outputs.mode }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FACTORY_ENABLED: ${{ vars.FACTORY_ENABLED }}
+      HAS_CLAUDE_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+      EVENT: ${{ github.event_name }}
+      ACTION: ${{ github.event.action }}
+    steps:
+      - name: Gate
+        id: gate
+        run: |
+          set -euo pipefail
+          stop() { echo "go=false" >> "$GITHUB_OUTPUT"; echo "Not building: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          say() { gh issue comment "$ISSUE" --body "$1" >/dev/null; }
+          [[ "$ISSUE" =~ ^[0-9]+$ ]] || stop "the issue input is not a number"
+          [[ "$REPAIR_PR" =~ ^[0-9]*$ ]] || stop "the repair input is not a number"
+          [[ "$SYNC" != true || -n "$REPAIR_PR" ]] || stop "sync needs the PR number in repair"
+          [[ "$FACTORY_ENABLED" == true ]] || stop "FACTORY_ENABLED is not 'true'"
+
+          issue=$(gh issue view "$ISSUE" --json author,state,labels)
+          [[ "$(jq -r .author.login <<< "$issue")" == "$FACTORY_OWNER" ]] || stop "the issue is not the owner's"
+          [[ "$(jq -r .state <<< "$issue")" == OPEN ]] || stop "the issue is not open"
+          labels=$(jq -r '[.labels[].name] | join(",")' <<< "$issue")
+          has() { [[ ",$labels," == *",$1,"* ]]; }
+
+          for l in factory factory:in-progress factory:pr-open factory:merged factory:shipped factory:deferred \
+                   factory:limited factory:needs-human factory:incident factory:skip factory:repair-1 factory:repair-2; do
+            gh label create "$l" --color 5319e7 --force >/dev/null
+          done
+
+          # The owner answered a stopped issue. With a PR open it goes back to review; otherwise it is rebuilt.
+          if [[ "$EVENT" == issue_comment ]]; then
+            has factory:needs-human || stop "the issue is not waiting on the owner"
+            open_pr=$(gh pr list --state open --head "factory/issue-$ISSUE" --json number --jq '.[0].number // empty')
+            gh issue edit "$ISSUE" --remove-label factory:needs-human >/dev/null
+            labels=${labels//factory:needs-human/}
+            if [[ -n "$open_pr" ]]; then
+              for l in factory:repair-1 factory:repair-2; do gh pr edit "$open_pr" --remove-label "$l" >/dev/null; done
+              gh issue edit "$ISSUE" --add-label factory:in-progress >/dev/null
+              gh workflow run factory.yml -f issue="$ISSUE" -f repair="$open_pr"
+              stop "the owner replied, so PR $open_pr goes back to the build worker with the reply"
+            fi
+          fi
+          # Reopening a shipped issue asks for more work on it.
+          if [[ "$EVENT $ACTION" == 'issues reopened' ]]; then
+            gh issue edit "$ISSUE" --remove-label factory:shipped --remove-label factory:merged >/dev/null
+            labels=$(gh issue view "$ISSUE" --json labels --jq '[.labels[].name] | join(",")')
+          fi
+          for l in factory:skip factory:needs-human factory:merged factory:shipped factory:incident; do
+            ! has "$l" || stop "the issue has the label $l"
+          done
+
+          mode=build
+          if [[ -n "$REPAIR_PR" ]]; then
+            mode=repair
+            [[ "$SYNC" != true ]] || mode=sync
+            pr=$(gh pr view "$REPAIR_PR" --json headRefName,state,isCrossRepository)
+            [[ "$(jq -r '"\(.headRefName) \(.state) \(.isCrossRepository)"' <<< "$pr")" == "factory/issue-$ISSUE OPEN false" ]] ||
+              stop "PR $REPAIR_PR is not this issue's open factory PR"
+          else
+            ! has factory:pr-open || stop "the issue already has a factory PR"
+            ! has factory:in-progress || stop "the issue is already being built"
+          fi
+
+          if [[ "$HAS_CLAUDE_TOKEN" != true ]]; then
+            gh issue edit "$ISSUE" --add-label factory:needs-human >/dev/null
+            say "Factory stopped: the repository secret \`CLAUDE_CODE_OAUTH_TOKEN\` is missing. Add it, then reply here to start."
+            stop "no Claude token"
+          fi
+
+          if (( $(gh issue list --state open --label factory:incident --json number --jq length) > 0 )); then
+            # A deferred build resumes in the daily sweep; a repair stays with its open PR for the owner.
+            [[ -n "$REPAIR_PR" ]] || gh issue edit "$ISSUE" --add-label factory:deferred >/dev/null
+            stop "an open factory:incident issue halts the factory"
+          fi
+
+          if [[ "$mode" == build ]]; then
+            # Behind a usage limit, a new issue waits instead of spending an attempt against the same limit.
+            if ! has factory:limited; then
+              waiting=$(( $(gh issue list --state open --label factory:limited --json number --jq length) +
+                          $(gh pr list --state open --label factory:limited --json number --jq length) ))
+              if (( waiting > 0 )); then
+                gh issue edit "$ISSUE" --add-label factory:limited >/dev/null
+                say "Factory: queued behind work that a Claude usage limit paused. It starts when that resumes."
+                stop "other factory work is paused by a usage limit"
+              fi
+            fi
+            started=$(gh pr list --state all --label factory --search "created:>=$(date -u +%F)" --limit 100 --json number --jq length)
+            if (( started >= FACTORY_DAILY_CAP )); then
+              gh issue edit "$ISSUE" --add-label factory:deferred --remove-label factory:limited >/dev/null
+              say "Factory: today's cap of $FACTORY_DAILY_CAP builds is reached. This one starts in the next daily sweep."
+              stop "the daily cap is reached"
+            fi
+            # A leftover branch is from an attempt that never opened a PR.
+            if gh api "repos/$GH_REPO/git/ref/heads/factory/issue-$ISSUE" >/dev/null 2>&1; then
+              gh api -X DELETE "repos/$GH_REPO/git/refs/heads/factory/issue-$ISSUE" >/dev/null
+            fi
+            say "Factory: started. [Follow the run]($RUN_URL)."
+          fi
+
+          gh issue edit "$ISSUE" --add-label factory:in-progress --remove-label factory:deferred --remove-label factory:limited >/dev/null
+          {
+            echo "go=true"
+            echo "mode=$mode"
+            if [[ "$mode" == build ]]; then echo "ref=main"; else echo "ref=factory/issue-$ISSUE"; fi
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Claude builds the issue
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 180
+    # One build at a time; the others wait in order.
+    concurrency:
+      group: factory-build
+      queue: max
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.gate.outputs.ref }}
+          fetch-depth: 0
+
+      - name: Select Xcode 27
+        run: ./Scripts/select-xcode.sh
+
+      - name: Install the tools
+        run: |
+          for tool in swiftlint xcodegen; do
+            command -v "$tool" >/dev/null || brew install --quiet "$tool"
+          done
+
+      - name: Write the brief
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.software-factory/brief.sh "$ISSUE" "$REPAIR_PR"
+
+      - name: Claude builds the issue
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The job's own read-only token, so no GitHub App is needed and nothing here can write.
+          github_token: ${{ github.token }}
+          # Repairs and retries are started by these workflows.
+          allowed_bots: github-actions
+          settings: |
+            {
+              "attribution": { "commit": "", "pr": "" },
+              "env": { "BASH_DEFAULT_TIMEOUT_MS": "1800000", "BASH_MAX_TIMEOUT_MS": "3600000" }
+            }
+          prompt: |
+            You are the build worker of Edcast's software factory. Mode: ${{ needs.gate.outputs.mode }}.
+            Read .software-factory/build.md and follow it exactly. The issue is in build/factory/issue.md.
+            Return the structured result.
+          claude_args: |
+            --max-turns 250
+            --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["done","blocked"]},"title":{"type":"string"},"body":{"type":"string"}},"required":["status","title","body"]}'
+            --allowedTools "Read,Edit,Write,Glob,Grep,TodoWrite,Bash(./.software-factory/check.sh:*),Bash(.software-factory/check.sh:*),Bash(./Scripts/lint.sh:*),Bash(./Scripts/sync-strings.sh:*),Bash(./Scripts/format.sh:*),Bash(node:*),Bash(xcodegen:*),Bash(xcodebuild:*),Bash(xcrun:*),Bash(swiftlint:*),Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(sed:*),Bash(grep:*),Bash(find:*),Bash(wc:*),Bash(sort:*),Bash(uniq:*),Bash(diff:*),Bash(jq:*),Bash(plutil:*),Bash(mkdir:*),Bash(mv:*),Bash(cp:*),Bash(rm:*),Bash(pwd),Bash(echo:*)"
+
+      - name: Pack the commits and the result
+        if: always()
+        env:
+          RESULT: ${{ steps.claude.outputs.structured_output }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/handoff"; mkdir -p "$out"
+          printf '%s' "${RESULT:-}" > "$out/result.json"
+          commits=$(git rev-list --count origin/main..HEAD)
+          echo "$commits commits over main; uncommitted files:"; git status --short
+          if (( commits > 0 )); then git bundle create "$out/work.bundle" HEAD ^origin/main; fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: handoff
+          path: ${{ runner.temp }}/handoff
+          retention-days: 14
+
+  handoff:
+    name: Open the PR and hand it to review
+    needs: [gate, build]
+    if: always() && needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MODE: ${{ needs.gate.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: handoff
+          path: ${{ runner.temp }}/handoff
+      - name: Hand off
+        run: |
+          set -uo pipefail
+          in="$RUNNER_TEMP/handoff"
+          branch="factory/issue-$ISSUE"
+          field() { jq -r --arg k "$1" '.[$k] // empty' "$in/result.json" 2>/dev/null; }
+          status=$(field status); status=${status:-no_result}
+          gh issue edit "$ISSUE" --remove-label factory:in-progress >/dev/null
+
+          to_owner() {
+            gh issue edit "$ISSUE" --remove-label factory:pr-open --add-label factory:needs-human >/dev/null
+            gh issue comment "$ISSUE" --body "$(printf 'Factory stopped: %s\n\n%s\n\nReply on this issue to resume it. [Run](%s)' "$1" "$2" "$RUN_URL")" >/dev/null
+            echo "Handed to the owner: $1"
+          }
+          # Claude answered, so a usage limit has reset: let the sweep resume the next waiting item now.
+          resume_waiting() {
+            if (( $(gh issue list --state open --label factory:limited --json number --jq length) +
+                  $(gh pr list --state open --label factory:limited --json number --jq length) > 0 )); then
+              gh workflow run factory-sweep.yml
+            fi
+          }
+
+          if [[ "$status" == no_result ]]; then
+            marker='<!-- factory:limited -->'
+            attempts=$(gh issue view "$ISSUE" --json comments --jq "[.comments[].body | select(contains(\"$marker\"))] | length")
+            if (( attempts < LIMIT_RETRIES )); then
+              gh issue edit "$ISSUE" --add-label factory:limited >/dev/null
+              gh issue comment "$ISSUE" --body "$(printf '%s\nFactory: the Claude run ended without a result, most likely a usage limit. It is retried hourly (attempt %s of %s). [Run](%s)' \
+                "$marker" "$(( attempts + 1 ))" "$LIMIT_RETRIES" "$RUN_URL")" >/dev/null
+            else
+              to_owner "$LIMIT_RETRIES Claude runs ended without a result." "The run's log says why."
+            fi
+            exit 0
+          fi
+          resume_waiting
+          if [[ "$status" == blocked ]]; then
+            to_owner "the build worker needs you." "$(field body)"
+            exit 0
+          fi
+
+          head=""
+          if [[ -f "$in/work.bundle" ]] && git fetch --quiet "$in/work.bundle" HEAD; then head=$(git rev-parse FETCH_HEAD); fi
+          if [[ -z "$head" ]]; then
+            to_owner "the build worker said it finished but committed nothing." "$(field body)"
+            exit 0
+          fi
+          # No force: a repair that rewrote pushed history is refused here. So is a change to a workflow.
+          if ! git push origin "$head:refs/heads/$branch"; then
+            to_owner "GitHub refused the push of the finished branch." "It may change a workflow file, which the factory may not do. The commits are in the run's \`handoff\` artifact."
+            exit 0
+          fi
+
+          if [[ "$MODE" == build ]]; then
+            title=$(field title | head -n 1)
+            pr_url=$(gh pr create --base main --head "$branch" --label factory --title "${title:-Issue $ISSUE}" \
+              --body "$(printf 'Closes #%s\n\n%s' "$ISSUE" "$(field body)")") ||
+              { to_owner "the pull request could not be opened." "The finished work is on the branch \`$branch\`. Check that **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** is on."; exit 0; }
+            pr=${pr_url##*/}
+          else
+            pr=$REPAIR_PR
+            gh pr comment "$pr" --body "$(printf '## Factory: %s\n\n%s' "$MODE" "$(field body)")" >/dev/null
+          fi
+          gh issue edit "$ISSUE" --add-label factory:pr-open >/dev/null
+          gh workflow run factory-review.yml -f pr="$pr" -f issue="$ISSUE"
+          echo "PR $pr goes to review" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -15,8 +15,9 @@ The mechanical bar, in one place so it cannot drift. All four pass before a chan
 | A clean build                                                       | `xcodebuild … -configuration Debug CODE_SIGNING_ALLOWED=NO`, zero **new** warnings |
 | Docs still true                                                     | any doc your change made wrong, fixed in the same commit                           |
 
-There is no CI: every item is on you, run locally. Each is expanded below; the manual sweep at the
-end of this file is the fifth, judged by what you touched.
+Edcast's checks workflow runs the suite and lint on a pull request from a branch of the fork
+([The software factory](../.software-factory/README.md)); the rest is on you, run locally. Each is
+expanded below; the manual sweep at the end of this file is the fifth, judged by what you touched.
 
 ## The test suite
 
