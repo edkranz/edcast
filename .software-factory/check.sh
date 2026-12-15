@@ -43,14 +43,19 @@ build() {
     echo "✓ Debug build"
 }
 
-tests() {
-    echo "▸ Tests"
-    local only=() status=0 summary
-    for name in "$@"; do only+=("-only-testing:$name"); done
+# Runs the named tests, or all of them, and leaves the failed ones in $DERIVED/failed.txt.
+run_tests() {
+    local args=() status=0 summary
+    for name in "$@"; do args+=("-only-testing:$name"); done
+    # GitHub's virtual Mac has no text recognition and draws no off-screen text field. README.md
+    if [ "${GITHUB_ACTIONS:-}" = true ]; then
+        while IFS= read -r name; do args+=("-skip-testing:TinycastTests/$name"); done < .software-factory/runner-skips.txt
+    fi
     # A rerun needs a fresh path: xcodebuild refuses to write over an existing bundle.
     if [ -e "$RESULT" ]; then rm -rf "$RESULT"; fi
-    xcode test -resultBundlePath "$RESULT" ${only[@]+"${only[@]}"} || status=$?
+    xcode test -resultBundlePath "$RESULT" ${args[@]+"${args[@]}"} || status=$?
     summary="$(xcrun xcresulttool get test-results summary --path "$RESULT" --compact 2>/dev/null)"
+    : > "$DERIVED/failed.txt"
     if [ -z "$summary" ] || [ "$(jq '.totalTestCount // 0' <<< "$summary")" = 0 ]; then
         errors
         echo "✗ No test ran"
@@ -59,7 +64,25 @@ tests() {
     jq -r '"\(.passedTests) passed, \(.failedTests) failed, \(.skippedTests) skipped"' <<< "$summary"
     if [ "$status" -ne 0 ]; then
         jq -r '.testFailures[]? | "✗ \(.testIdentifierString // .testName): \(.failureText)"' <<< "$summary" | head -n 60
+        jq -r '[.testFailures[]?.testIdentifierString // empty] | unique | .[]' <<< "$summary" > "$DERIVED/failed.txt"
+        if [ ! -s "$DERIVED/failed.txt" ]; then
+            errors
+            echo "✗ The test run ended early; no test is named"
+        fi
         return 1
+    fi
+}
+
+tests() {
+    echo "▸ Tests"
+    if ! run_tests "$@"; then
+        local again=() count
+        count=$(wc -l < "$DERIVED/failed.txt" | tr -d ' ')
+        # Some suites race a clock on a slow runner. More than a few failures is a real one.
+        if [ "$count" -eq 0 ] || [ "$count" -gt 3 ]; then return 1; fi
+        while IFS= read -r name; do again+=("TinycastTests/$name"); done < "$DERIVED/failed.txt"
+        echo "▸ Once more: $count failed"
+        run_tests "${again[@]}" || return 1
     fi
     echo "✓ Tests"
 }

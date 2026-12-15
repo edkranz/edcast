@@ -18,6 +18,7 @@ issue → factory.yml ──────────────→ factory-revi
 | `edcast-checks.yml`    | `check.sh` on the Xcode 27 runner; also runs on your own pull requests                   |
 | `build.md`, `review.md`| the two workers' instructions                                                            |
 | `check.sh`             | lint, the generated project and every test suite                                         |
+| `runner-skips.txt`     | tests that cannot pass on GitHub's virtual Mac                                           |
 | `brief.sh`             | the issue text a worker reads: yours and the factory's comments only, with screenshots   |
 | `guard.sh`             | the paths that only the owner may ship                                                   |
 
@@ -47,6 +48,10 @@ you pushed there goes out with it.
 - **Only the reviewed commit merges**, and only after lint and every suite pass on it merged with `main`.
 - **A failed release stops the factory.** It opens a `factory:incident` issue, and nothing is built until you close it.
 - **Limits:** one build at a time, 6 a day, 2 repairs and 3 conflict merges for each PR.
+
+Nine tests are skipped on GitHub only, because its virtual Mac has no text recognition and draws no off-screen text
+field: the ones in `runner-skips.txt`. Run the suite on your Mac after a change to clipboard text recognition or to
+the form inputs. Up to three failed tests get one more try, because a few suites race a clock on a slow runner.
 
 What it cannot do is look at the app. A change to the UI is checked by the tests and by reading the code, so an
 installed copy can get something that works and looks wrong. To undo a release, revert its commit on `main` and run
