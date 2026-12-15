@@ -86,6 +86,9 @@ builds the app, signs it with the Developer ID, notarizes and staples it, and pu
 updater reads. The zip keeps upstream's name because `ReleaseFeed` looks for that exact asset. Installed
 copies update themselves from these releases.
 
+The software factory runs this workflow by itself after it merges an issue's change. See
+[The software factory](.software-factory/README.md).
+
 ### One-time setup
 
 1. **Developer ID `.p12`**: open Keychain Access, then go to the **My Certificates** tab, not the
