@@ -84,6 +84,16 @@ jobs:
           P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
         run: ./Scripts/import-signing-identity.sh
 
+      # A .p12 exported without its private key imports fine but leaves codesign nothing to use.
+      - name: Check the signing identity
+        run: |
+          IDENTITIES="$(security find-identity -v -p codesigning)"
+          echo "$IDENTITIES"
+          if ! grep -Fq "\"$SIGNING_IDENTITY\"" <<< "$IDENTITIES"; then
+            echo "::error::The DEVELOPER_ID_P12_BASE64 secret has no usable '$SIGNING_IDENTITY'. Re-export it with its private key (FORK.md)."
+            exit 1
+          fi
+
       # No iCloud: that needs this team's own CloudKit container and Developer ID profiles. FORK.md
       - name: Build app
         env:
