@@ -1,0 +1,66 @@
+name: Edcast checks
+
+# Lint, the generated project and every test suite, under Xcode 27. factory-review.yml calls this before a
+# merge; it also runs on a pull request opened from a branch of this repository. .software-factory/README.md
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+  workflow_call:
+    inputs:
+      sha:
+        description: Commit to check, merged with the current main
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint and tests
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      # Full history: the migration check compares each migration with the release tags.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Merge main, so the checks see what the merge will produce
+        if: inputs.sha != ''
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-edit origin/main
+
+      - name: Select Xcode 27
+        run: ./Scripts/select-xcode.sh
+
+      - name: Install the tools
+        run: |
+          for tool in swiftlint xcodegen; do
+            command -v "$tool" >/dev/null || brew install --quiet "$tool"
+          done
+          swiftlint --version; xcodegen --version; node --version
+
+      - name: Check
+        run: |
+          set -o pipefail
+          ./.software-factory/check.sh | tee "$RUNNER_TEMP/check.txt"
+
+      - name: Summarize
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/check.txt" 2>/dev/null || echo 'The checks never started.'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # The build worker reads this to repair a failed PR.
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.sha != ''
+        with:
+          name: check-report
+          path: ${{ runner.temp }}/check.txt
+          if-no-files-found: ignore
