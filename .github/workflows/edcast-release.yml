@@ -140,7 +140,7 @@ jobs:
       - name: Assert the signature is notarizable
         env:
           DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
-        run: ./Scripts/verify-signature.sh "$RUNNER_TEMP/DerivedData/Build/Products/Release/${DISPLAY_NAME}.app"
+        run: ./Scripts/edcast-verify-signature.sh "$RUNNER_TEMP/DerivedData/Build/Products/Release/${DISPLAY_NAME}.app"
 
       - name: Assert the last release can install this build
         env:

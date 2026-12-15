@@ -95,6 +95,7 @@ the key and the team in the same release ([signing.md](docs/signing.md#update-tr
 
 - **iCloud Sync**: it needs a CloudKit container and Developer ID provisioning profiles on Edcast's
   team. Release builds use the base entitlements, and the iCloud pane says that sync is unavailable.
+  `Scripts/edcast-verify-signature.sh` runs upstream's signature check and lets only its iCloud lines fail.
 - **Homebrew cask, website, Discord announcement**.
 
 ## Installing a local build
@@ -105,7 +106,7 @@ the key and the team in the same release ([signing.md](docs/signing.md#update-tr
 ```
 
 The script needs Xcode 27. It builds a Release app signed with the Developer ID, checks the signature
-with `verify-signature.sh`, replaces `/Applications/Edcast.app`, and opens it. Because the identity
+with `edcast-verify-signature.sh`, replaces `/Applications/Edcast.app`, and opens it. Because the identity
 stays the same across builds, Accessibility and the other permissions are granted once. The local
 build is not notarized. A build that you make and run on the same Mac does not need notarization.
 

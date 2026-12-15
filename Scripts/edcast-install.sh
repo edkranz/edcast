@@ -37,7 +37,7 @@ xcodebuild -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
     build
 
 APP="$DERIVED/Build/Products/Release/Edcast.app"
-./Scripts/verify-signature.sh "$APP"
+./Scripts/edcast-verify-signature.sh "$APP"
 
 if pgrep -xq Edcast; then
     echo "▸ Quitting the running Edcast…"
