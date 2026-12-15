@@ -1,68 +1,75 @@
 # Camera
 
-One camera, two surfaces. `Open Camera` is a launcher command that puts a live preview on screen,
-mirrors it, switches between the Mac's cameras and copies a photo to the clipboard. Calendar's
-pre-meeting preview is the other, and it rides the same session, panel and stage; the join-specific
-controller and footer are all that stay in [calendar.md](calendar.md).
+One camera, two surfaces. `Open Camera` is a palette screen: the Mac's cameras on the left, the live
+picture and what it is on the right, like Clipboard History. Calendar's pre-meeting preview is the other,
+a panel of its own that rides the same session and stage; its controller and footer stay in
+[calendar.md](calendar.md).
 
 ## Invariants
 
-- **Nothing runs until the command is run.** `CameraCoordinator` is `lazy` on `AppCore`, and
-  `CameraSession.init` stores a `Purpose` and touches nothing else: no device, no discovery session,
-  no TCC read. The camera permission prompt is raised by `start()`, from the gesture that asked for
-  it, and never on launch.
-- **The camera settles before the panel opens, and stops after it closes.** `start()` resolves access
-  and blocks on `startRunning` first, then hands a settled `Feed` up, so the first frame is live
-  video rather than a stage swapped out from under the user, and the TCC prompt never takes key from
-  a panel already up. `stop()` runs once AppKit's close animation has left the screen, so the camera
-  light never outlives the panel but is never torn down under a visible one either. It also drops the
-  `AVCaptureSession`, so every open builds its own: a reused session with no output of its own (the
-  preview's) restarts to a black stage.
-- **Escape, click-away and the shot all end the same way.** Every route goes through
-  `CameraCoordinator.close()`, which drops the panel and stops the session. Taking a photo closes
-  too; the command is done, so the camera goes out with it rather than idling for a second shot.
-- **System UI is not a click away.** `CameraPanel` owns click-away for both surfaces and reports it
-  as the same `.cancel` as Esc. Losing key counts, unless the window under the pointer sits at the
-  Dock's level or above (the menu bar, what it drops down, the Dock), so reframing from Control
-  Center keeps the feed live. No further `resignKey` follows that, so a mouse-down monitor waits for
-  the next click outside the panel and system UI, and stops once the panel is key again.
+- **Nothing runs until the screen opens.** `CameraCoordinator` is `lazy` on `AppCore`, and
+  `CameraSession.init` stores a `Purpose` and touches nothing else. Listing cameras reads no frame and
+  needs no permission.
+- **The permission prompt comes before the palette.** `show()` raises it first, because the prompt takes
+  key and a palette that loses key closes. It is never raised on launch.
+- **The camera runs exactly while its screen is up.** `open()` and `close()` are idempotent and called
+  from all three places that know: `onScreenOpening` for a summon, `RootPaletteView`'s mode change, and
+  `PaletteWindowController.hide`. The light goes out with the palette.
+- **One change at a time, and the last one wins.** `settle()` walks the session to whatever `target` says
+  now, so holding an arrow key ends on its last row and a close during a warm-up still stops the camera.
+- **A photo leaves the palette open.** ↵ flashes the stage, copies, and reports through the HUD; one shot
+  is rarely the one you keep. The flash is skipped when animations are off.
+- **The highlighted row is the live camera.** Moving the selection switches cameras, so no row can be
+  highlighted while another one films. Filtering the live camera out switches to the first match.
 - **The preview and the photo are mirrored together.** Mirroring is `isVideoMirrored` on a connection
   (the preview layer's, and the photo output's at capture time), never a `scaleEffect` on the view,
   which would hand back a photo that is not what the user framed.
+- **The device stays locked until the session runs.** `activeFormat` is what sets the resolution, and
+  `startRunning` puts the preset's own format back unless the configuration lock is still held.
 - **A photo reaches the clipboard as PNG.** The camera's own encoding is decoded and re-encoded off
   main, because `ClipboardManager` records `.png` and `.tiff` and nothing else.
 - **`AVCaptureSession` is not `Sendable`, and only `CaptureBox` crosses that line.** The blocking
   calls (`startRunning`, `stopRunning`, and the begin/commit around a device swap) run in
   `Task.detached` behind that one `@unchecked Sendable` box, which is private to `CameraSession.swift`.
   There is no second actor.
+- **System UI is not a click away from Calendar's panel.** `CameraPanel` reports click-away as the same
+  `.cancel` as Esc. Losing key counts, unless the window under the pointer sits at the Dock's level or
+  above, so reframing from Control Center keeps the feed live. No further `resignKey` follows that, so a
+  mouse-down monitor waits for the next click outside, and stops once the panel is key again.
 
 ## How it is put together
 
-| Piece                         | Holds                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| `Service/CameraSession.swift` | access, start/stop, device cycling, the photo, and the box              |
-| `UI/CameraCoordinator.swift`  | the standalone panel's lifecycle, mirror state, the clipboard write     |
-| `UI/CameraView.swift`         | the standalone surface: stage over a footer of controls                 |
-| `UI/CameraStage.swift`        | the shared stage: the hosted preview layer, or why there is no video    |
-| `UI/CameraPanel.swift`        | the shared borderless panel: ↵, Esc, click-away, cursor-screen centring |
-| `UI/CameraButton.swift`       | both footers' button: `ModalActionButtonStyle` plus a key-cap tooltip   |
+| Piece                           | Holds                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| `Model/CameraResolution.swift`  | a picture size, a camera as a plain value, and which size it films at     |
+| `Service/CameraSession.swift`   | access, start/switch/stop, the photo, and the box                         |
+| `UI/CameraCoordinator.swift`    | the screen's lifecycle, the chosen camera and size, the clipboard write   |
+| `UI/CameraScreen.swift`         | the `PaletteScreen`: rows, ⌘K, and the resolution menu both places share  |
+| `UI/CameraListView.swift`       | the list, the preview pane, its Information rows and the flash            |
+| `UI/CameraStage.swift`          | the shared stage: the hosted preview layer, or why there is no video      |
+| `UI/CameraPanel.swift`          | Calendar's borderless panel: ↵, Esc, click-away, cursor-screen centring   |
+| `UI/CameraButton.swift`         | Calendar's footer button: `ModalActionButtonStyle` plus a key-cap tooltip |
 
 `Purpose` is the session's one knob. `.preview` is the cheap one Calendar takes: a `.medium` preset
 and no output. `.capture` raises the preset to `.photo` and adds an `AVCapturePhotoOutput`, which is
 the whole cost of being able to take a photo, and it is paid only by the command that does.
 
-`CameraCoordinator` is `@Observable` and the view reads it directly, so toggling Mirror re-renders
-through Observation rather than through a hand-reassigned `rootView`. `mirrored` lives on the
-coordinator rather than in `AppSettings`: it is remembered for the launch, and a display preference
-that grants nothing is not worth a settings key or a line in a backup.
+## Choosing a camera and a resolution
 
-Switching cameras swaps the input inside one `beginConfiguration`/`commitConfiguration` while the
-session keeps running, so the stage never blanks. The next open starts on the camera switched to,
-unless it has been unplugged since. `Switch Camera` only appears when
-`hasMultipleDevices` says the discovery session found more than one.
+⌘K lists every camera and every size the current one offers; ⌘P, or the header button, opens the sizes
+alone. `AppSettings.cameraDevice`, `cameraResolution` and `cameraMirrored` remember the choices, and
+`settings.json` carries them under `camera`. They are not in a settings backup, because a camera ID names
+one Mac's hardware.
+
+- **A missing camera falls back without being forgotten**: to the one macOS prefers, then the first in the
+  list. Plugging the saved one back in switches to it, through `AVCaptureDevice`'s connection
+  notifications, which are observed only while the screen is open.
+- **Automatic is the largest widescreen size.** A sensor's biggest format is often a square.
+- **Each camera has its own list**, so a saved size it lacks becomes its nearest one
+  (`Camera.resolution(for:)`), and the preference is kept for the camera that has it.
 
 ## Where it is reachable from
 
 The launcher, as `CommandID.openCamera`, so it takes aliases and a global shortcut like any other
-command, and hides with the `Command` category. It has no Settings pane and no enable switch: there
-is nothing to configure and nothing to leave running.
+command, and hides with the `Command` category. It has no Settings pane and no enable switch: every
+choice is on the screen itself.

@@ -25,6 +25,28 @@ enum PalettePlacement {
             y: visibleFrame.maxY - visibleFrame.height * topMarginFraction)
     }
 
+    /// Grows downward everywhere, so a bottom placement keeps the expanded height free below it.
+    static func anchor(
+        at position: PaletteOpeningPosition, in visibleFrame: CGRect, expandedSize: CGSize,
+        topMarginFraction: CGFloat, edgeMargin: CGFloat
+    ) -> CGPoint {
+        let home = defaultAnchor(
+            in: visibleFrame, width: expandedSize.width, topMarginFraction: topMarginFraction)
+        let x: CGFloat =
+            switch position.column {
+            case .leading: visibleFrame.minX + edgeMargin
+            case .middle: home.x
+            case .trailing: visibleFrame.maxX - edgeMargin - expandedSize.width
+            }
+        let y: CGFloat =
+            switch position.row {
+            case .top: visibleFrame.maxY - edgeMargin
+            case .middle: home.y
+            case .bottom: min(visibleFrame.minY + edgeMargin + expandedSize.height, home.y)
+            }
+        return CGPoint(x: x, y: y)
+    }
+
     /// Kept against its display: right of its left edge, down from its top.
     static func offset(of anchor: CGPoint, on visibleFrame: CGRect) -> CGPoint {
         CGPoint(x: anchor.x - visibleFrame.minX, y: visibleFrame.maxY - anchor.y)

@@ -72,6 +72,14 @@ struct FallbackTests {
         #expect(title.count <= 20 + 13)
     }
 
+    @Test(arguments: [
+        ("> ls /tmp", "ls /tmp" as String?), (">ls", "ls"), ("  >  echo a > b ", "echo a > b"),
+        (">", ""), ("> > log", "> log"), ("ls", nil), ("a > b", nil), ("", nil)
+    ])
+    func aLeadingAngleBracketIsAPromptNotARedirection(_ query: String, _ command: String?) {
+        #expect(Fallback.shellCommand(in: query) == command)
+    }
+
     @Test func eachFallbackHasADistinctAction() {
         let verbs =
             Fallback.Builtin.allCases.map { Fallback.builtin($0).openVerb }

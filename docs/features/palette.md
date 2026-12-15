@@ -378,6 +378,11 @@ The position and its detent are deliberately **not** in a settings backup; they 
 geometry, the same reason the Settings window autosaves its frame instead
 ([backup.md](backup.md)).
 
+**Opening position** (`AppSettings.paletteOpeningPosition`) picks one of nine places for a display with no
+stored corner; Center is the untouched default. The panel grows downward from its anchor everywhere, so a
+bottom position keeps the expanded height free below the compact bar. Choosing one clears every stored
+corner, or a drag from last month would keep winning over the setting.
+
 Which display the palette anchors to depends on the **Follow the cursor across displays**
 setting (`AppSettings.openOnCursorScreen`, on by default):
 
@@ -564,6 +569,21 @@ The panel is a second SwiftUI hierarchy, so it observes nothing of `RootPaletteV
 `orderOut`, so the controller releases the hosted tree from `orderOutAnimated`, once it is off screen. AppKit refreshes the shadow after layout and display. Each extension menu supplies its
 own clip path; the controller applies it as an opaque value and never reconstructs extension
 geometry.
+
+## Appearing and disappearing
+
+`PaletteTransition` plays the animations picked in General → Appearance. **System** is AppKit's own
+`.utilityWindow` motion; the rest are Edcast's.
+
+- **`PaletteWarp` is only geometry**: where each point of the window sits at a moment, with progress 1
+  exactly the resting window. `WindowWarp` hands that mesh to the window server, through the same
+  private call the Dock's Genie uses, so glass and shadow bend with the panel. Where that symbol is
+  missing the palette falls back to AppKit's motion.
+- **Arriving bends the live panel.** It takes the keyboard first, so typing is never held up.
+- **Leaving bends a still.** The real panel orders out at once, so focus and paste do not wait.
+- **Reduce Motion turns every bending animation into a fade**, and **Show animations** off removes them.
+- **Speed** divides each animation's own duration. The preview button runs both directions from the main
+  app, because the palette lives there and not in Settings.
 
 ## Menu-open input freeze
 

@@ -81,6 +81,9 @@ enum SettingsBackupCoverage {
         "launchAtLogin": "Read from LaunchAtLogin, which owns the login item, not UserDefaults."
     ]
 
+    private static let edcastLook =
+        "An Edcast-only look; the backup format stays readable by upstream Tinycast."
+
     /// Keys kept out of a backup on purpose, each with the reason it has to stay out.
     static let deliberatelyExcluded: [String: String] = [
         AppSettingsKey.dictationEnabled.rawValue:
@@ -113,6 +116,18 @@ enum SettingsBackupCoverage {
             "Doubles as consent to run third-party JavaScript; an import must not switch it on.",
         AppSettingsKey.allowedDeepLinks.rawValue:
             "Each entry lets a web page or app run a command unasked; an import must not grant that.",
+        AppSettingsKey.shellTerminal.rawValue:
+            "Names a terminal on this Mac, and an import must not choose where commands run.",
+        AppSettingsKey.cameraDevice.rawValue: "Names a camera attached to this Mac.",
+        AppSettingsKey.cameraResolution.rawValue:
+            "Belongs to the camera it was chosen for, which stays on this Mac.",
+        AppSettingsKey.cameraMirrored.rawValue:
+            "Accompanies the camera choice, which stays on this Mac.",
+        AppSettingsKey.paletteCornerRadius.rawValue: Self.edcastLook,
+        AppSettingsKey.paletteAppearAnimation.rawValue: Self.edcastLook,
+        AppSettingsKey.paletteDisappearAnimation.rawValue: Self.edcastLook,
+        AppSettingsKey.paletteAnimationSpeed.rawValue: Self.edcastLook,
+        AppSettingsKey.paletteOpeningPosition.rawValue: Self.edcastLook,
         AppSettingsKey.palettePosition.rawValue:
             "Machine-local geometry: every entry names a display this Mac has, and no other one.",
         AppSettingsKey.paletteExpandedCenterDisplays.rawValue:

@@ -7,8 +7,8 @@ file, this file is correct for Edcast.
 
 ## What the fork changes
 
-Only the shipped identity changes. The `Tinycast/` folder, the `Tinycast` module, the type names and
-the string catalogs stay as upstream has them.
+The shipped identity, and the features listed further down. The `Tinycast/` folder, the `Tinycast`
+module and the type names stay as upstream has them.
 
 | Fact                 | Edcast                                       | Where                                         |
 | -------------------- | -------------------------------------------- | --------------------------------------------- |
@@ -26,9 +26,24 @@ the string catalogs stay as upstream has them.
 build phase runs `Scripts/apply-brand.swift` on the built app before Xcode signs it. The script
 replaces `Tinycast` with `TINYCAST_BRAND_NAME` in `Info.plist` and in every compiled string table.
 It also adds English entries for keys that contain the name. So the menus, the dialogs and the
-permission prompts say "Edcast" in all nine languages, and the catalogs stay identical to upstream.
+permission prompts say "Edcast" in all nine languages, and the catalog differs from upstream only by the
+strings of the fork's own features.
 Lowercase identifiers, such as the `com.tinycast.backup` type and the `.tinycast` backup extension,
 are not changed.
+
+**Features that upstream does not have:**
+
+| Feature                                              | Mostly in                                                     | Doc                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------- |
+| `>` opens a command in a terminal you choose         | `CustomCommands/Model/ShellTerminal.swift`, `FallbackCoordinator.swift` | [launcher.md](docs/features/launcher.md) |
+| Open Camera as a palette screen, with resolutions    | `Features/Camera/`                                            | [camera.md](docs/features/camera.md)     |
+| Launcher animations, their speed, opening position   | `Palette/PaletteAnimation.swift`, `PaletteWarp.swift`, `PaletteTransition.swift`, `PaletteOpeningPosition.swift` | [palette.md](docs/features/palette.md) |
+| Corner rounding                                      | `Palette/PaletteCornerRadius.swift`, `DesignSystem/PillShape.swift` | [ui.md](docs/ui.md)                |
+
+**The app does not contact Tinycast's servers.** The update check asks GitHub for the releases of
+`edkranz/edcast`. Exchange rates come straight from the public daily table
+(`latest.currency-api.pages.dev`, then jsDelivr) and not through `tinycast.dev`. The Changelog menu item
+opens Edcast's releases page.
 
 The Debug app keeps the name `Tinycast Dev`, so the VS Code tasks and the test host stay as upstream
 has them.
@@ -49,6 +64,10 @@ The fork edits a small number of lines, so conflicts are rare. They can occur on
   `project.yml` first, then run `xcodegen generate` and `git add Tinycast.xcodeproj`.
 - **`project.yml`**: keep upstream's change and the fork's identity lines.
 - **The Swift lines in the table above**: keep the Edcast value.
+- **`Localizable.xcstrings`**: keep both sides' strings, then run `./Scripts/sync-strings.sh`.
+- **`CurrencyFeed.swift` and `CurrencyRateStore.swift`**: keep the fork's version.
+- **The camera feature and `PaletteWindowController.swift`**: keep the fork's version, then apply
+  upstream's fixes by hand.
 - **New "Tinycast" identifiers from upstream**: after a merge, run
   `git diff ORIG_HEAD -- Tinycast | grep -n 'abueammar\|abue-ammar'`. If upstream added a new
   hard-coded bundle ID or repository that has an effect on behavior, point it at Edcast. The

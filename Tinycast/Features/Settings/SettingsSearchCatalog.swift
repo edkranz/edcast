@@ -150,6 +150,21 @@ enum SettingsSearchCatalog {
             .generalAppearance, "Show animations",
             keywords: ["motion", "transitions", "reduce motion", "effects", "instant"]),
         .init(
+            .generalAppearance, "Launcher appears with",
+            keywords: ["animation", "genie", "swirl", "jelly", "bounce", "open", "effect"]),
+        .init(
+            .generalAppearance, "Launcher disappears with",
+            keywords: ["animation", "genie", "swirl", "jelly", "close", "hide", "effect"]),
+        .init(
+            .generalAppearance, "Launcher animation speed",
+            keywords: ["fast", "slow", "duration", "faster", "slower"]),
+        .init(
+            .generalAppearance, "Corner rounding",
+            keywords: ["radius", "round", "square", "corners", "rounded"]),
+        .init(
+            .generalAppearance, "Opening position",
+            keywords: ["location", "top right", "corner", "centre", "center", "where", "place"]),
+        .init(
             .generalAppearance, "Interface size",
             keywords: ["text size", "font size", "scale", "zoom", "bigger", "larger", "legible"]),
         .init(
@@ -283,7 +298,10 @@ enum SettingsSearchCatalog {
     private static let fallbacks: [SettingsSearchEntry] = [
         .init(
             pane: .fallbacks,
-            keywords: ["no results", "empty", "search web", "order"])
+            keywords: ["no results", "empty", "search web", "order"]),
+        .init(
+            .fallbacksShell, "Run commands in",
+            keywords: ["terminal", "ghostty", "iterm", "warp", "shell", "zsh", "bash", "command line"])
     ]
 
     private static let ai: [SettingsSearchEntry] = [

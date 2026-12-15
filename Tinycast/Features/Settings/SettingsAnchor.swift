@@ -44,6 +44,7 @@ extension SettingsAnchor {
         tab: .appleShortcuts,
         title: LocalizedStringResource("apple-shortcuts-section", defaultValue: "Shortcuts"))
 
+    static let fallbacksShell = Self(tab: .fallbacks, title: "Shell Commands")
     static let fallbacksFallbacks = Self(tab: .fallbacks, title: "Fallbacks")
 
     static let aiAI = Self(tab: .ai, title: "AI")

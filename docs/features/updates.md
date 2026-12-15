@@ -54,7 +54,7 @@ uninstall` and `brew list` keep working unchanged.
   The preference travels through settings backups and `general.automaticallyCheckForUpdates` in
   settings.json; release metadata stays in the feature's own cache file.
 - **The app shows no release notes.** The Changelog item in the palette's app menu opens
-  `https://tinycast.dev/changelog/`.
+  `https://github.com/edkranz/edcast/releases`.
 
 ## The pill
 

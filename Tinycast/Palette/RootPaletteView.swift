@@ -127,6 +127,9 @@ struct RootPaletteView: View {
                 vm: vm, openActions: openActions, metrics: metrics)
         case .dictionary:
             return DictionaryScreen(session: dictionary, core: core, vm: vm)
+        case .camera:
+            return CameraScreen(
+                coordinator: core.cameraCoordinator, core: core, vm: vm, openActions: openActions)
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,
@@ -214,6 +217,12 @@ struct RootPaletteView: View {
             })
     }
 
+    private var cameraResolutionContent: PopoverMenuContent {
+        PopoverMenuContent(
+            items: CameraScreen.resolutionItems(
+                coordinator: core.cameraCoordinator, preferred: settings.cameraResolution))
+    }
+
     private var appMenuContent: PopoverMenuContent {
         let appName = Bundle.main.appDisplayName
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -230,7 +239,7 @@ struct RootPaletteView: View {
                     title: String(localized: "Changelog"),
                     systemImage: "clock.arrow.trianglehead.2.counterclockwise.rotate.90"
                 ) {
-                    if let url = URL(string: "https://tinycast.dev/changelog/") {
+                    if let url = URL(string: "https://github.com/edkranz/edcast/releases") {
                         openURL(url)
                     }
                 },
@@ -283,6 +292,8 @@ struct RootPaletteView: View {
             return headerMenu(emojiCategoryContent, width: metrics.size.emojiCategoryMenuWidth)
         case .dictionaryScope:
             return headerMenu(dictionaryScopeContent, width: metrics.size.fileSearchFilterMenuWidth)
+        case .cameraResolution:
+            return headerMenu(cameraResolutionContent, width: metrics.size.fileSearchFilterMenuWidth)
         case .aiModel:
             return headerMenu(
                 AIModelMenu.models(coordinator: core.aiChatCoordinator, chat: quickAI),
@@ -482,6 +493,7 @@ struct RootPaletteView: View {
                 } else {
                     dictionary.reset()
                 }
+                core.cameraCoordinator.screenDidChange(to: vm.mode)
                 if vm.mode != .menuSearch { menuSearch.reset() }
                 if vm.mode != .switchWindows { windowSwitch.reset() }
                 if vm.mode != .meetingDetails { calendarStore.clearDetails() }
@@ -797,7 +809,7 @@ struct RootPaletteView: View {
             if vm.mode != .launcher {
                 HeaderBackButton(help: backHelp, action: goBack)
             } else {
-                Image(systemName: vm.mode.systemImage)
+                Image(systemName: typesShellCommand ? "terminal" : vm.mode.systemImage)
                     .font(metrics.typography.headerIcon)
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(.secondary)
@@ -848,6 +860,14 @@ struct RootPaletteView: View {
                     isOpen: openMenu == .dictionaryScope,
                     help: String(localized: "Dictionary or thesaurus  ⌘P"),
                     action: toggleDictionaryScope)
+            }
+            if !isCollapsed, vm.mode == .camera, let resolution = core.cameraCoordinator.resolution {
+                headerGutter(width: metrics.spacing.md)
+                HeaderMenuButton(
+                    title: resolution.title, systemImage: "aspectratio",
+                    isOpen: openMenu == .cameraResolution,
+                    help: String(localized: "Resolution  ⌘P"),
+                    action: toggleCameraResolution)
             }
             if !isCollapsed, vm.mode == .ai {
                 headerGutter(width: metrics.spacing.md)
@@ -966,12 +986,16 @@ struct RootPaletteView: View {
         return vm.mode.placeholder
     }
 
+    private var typesShellCommand: Bool {
+        vm.mode == .launcher && core.fallbackCoordinator.shellCommand(in: vm.query) != nil
+    }
+
     /// The one search field — empty it's a drag handle, and any text hands every press to editing.
     private var searchField: some View {
         @Bindable var vm = vm
         return TextField("", text: $vm.query)
             .textFieldStyle(.plain)
-            .font(metrics.typography.searchField)
+            .font(typesShellCommand ? metrics.typography.searchFieldCode : metrics.typography.searchField)
             .tint(Theme.Colors.textPrimary)
             .focused($searchFocused)
             // Fills the row's height, so there's no gap above it for topDragStrip to meet.
@@ -1080,7 +1104,7 @@ struct RootPaletteView: View {
             }
         }
         .padding(metrics.spacing.xs)
-        .frosted(in: Capsule())
+        .frosted(in: metrics.pill)
     }
 
     /// The one path opening the Actions menu, sampling the state its rows depend on.
@@ -1127,6 +1151,7 @@ struct RootPaletteView: View {
         case .fileSearchFilter: toggleFileSearchFilter()
         case .emojiCategory: toggleEmojiCategory()
         case .dictionaryScope: toggleDictionaryScope()
+        case .cameraResolution: toggleCameraResolution()
         case .aiModel: toggleAIModel()
         case .ignored: return false
         }
@@ -1150,6 +1175,19 @@ struct RootPaletteView: View {
         guard dictionary.hasThesaurus else { return }
         let active = DictionaryScope.allCases.firstIndex(of: dictionary.scope) ?? 0
         open(.dictionaryScope, highlighting: active)
+    }
+
+    private func toggleCameraResolution() {
+        if openMenu == .cameraResolution {
+            closeMenus()
+            return
+        }
+        let coordinator = core.cameraCoordinator
+        guard let camera = coordinator.selected else { return }
+        let chosen = settings.cameraResolution == nil ? nil : coordinator.resolution
+        // Automatic leads the list, ahead of every size the camera has.
+        let active = chosen.flatMap(camera.resolutions.firstIndex).map { $0 + 1 } ?? 0
+        open(.cameraResolution, highlighting: active)
     }
 
     private func toggleExtensionSearchAccessory() {
@@ -1377,7 +1415,7 @@ struct RootPaletteView: View {
         case .actions: .bottomTrailing
         case .argumentOptions: .belowHeaderTrailing
         case .inputOptions(let corner): corner
-        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .aiModel,
+        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .cameraResolution, .aiModel,
             .aiReasoning,
             .aiAttachments, .extensionAccessory:
             .belowHeaderTrailing
@@ -1613,6 +1651,7 @@ private enum OpenMenu: Equatable {
     case fileSearchFilter
     case emojiCategory
     case dictionaryScope
+    case cameraResolution
     case aiModel
     case aiReasoning
     case aiAttachments
@@ -1654,12 +1693,12 @@ private struct MenuCircleButton: View {
             }
             .foregroundStyle(Theme.Colors.textSecondary)
             .frame(width: metrics.size.menuButton, height: metrics.size.menuButton)
-            .background(Circle().fill(hovered ? Theme.Colors.rowHover : Color.clear))
-            .contentShape(.circle)
+            .background(metrics.pill.fill(hovered ? Theme.Colors.rowHover : Color.clear))
+            .contentShape(metrics.pill)
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
-        .frosted(in: Circle())
+        .frosted(in: metrics.pill)
     }
 }
 

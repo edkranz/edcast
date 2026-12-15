@@ -19,6 +19,11 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case compactBarCommands = "appearance.compactBarCommands"
     case openOnCursorScreen = "appearance.followCursorAcrossDisplays"
     case paletteDraggable = "appearance.dragToReposition"
+    case paletteOpeningPosition = "appearance.openingPosition"
+    case paletteCornerRadius = "appearance.cornerRadius"
+    case paletteAppearAnimation = "appearance.appearAnimation"
+    case paletteDisappearAnimation = "appearance.disappearAnimation"
+    case paletteAnimationSpeed = "appearance.animationSpeedPercent"
     case hyperKey = "hyperKey.key"
     case hyperKeyIncludesShift = "hyperKey.includesShift"
     case hyperKeyQuickPress = "hyperKey.quickPress"
@@ -37,6 +42,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case builtInCommands = "commands.builtIn"
     case customCommandsEnabled = "commands.enabled"
     case customCommandsShowInLauncher = "commands.showInLauncher"
+    case shellTerminal = "commands.shellTerminal"
     case quicklinksEnabled = "quicklinks.enabled"
     case quicklinksShowInLauncher = "quicklinks.showInLauncher"
     case quicklinkOpensNewWindow = "quicklinks.opensNewWindow"
@@ -126,6 +132,9 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case hideCurrentEvent = "calendar.hideCurrentEventAfterMinutes"
     case calendarCommands = "calendar.commands"
     case extensionsShowInLauncher = "extensions.showInLauncher"
+    case cameraDevice = "camera.device"
+    case cameraResolution = "camera.resolution"
+    case cameraMirrored = "camera.mirrored"
 
     var section: String { String(rawValue.prefix { $0 != "." }) }
 

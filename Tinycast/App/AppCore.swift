@@ -393,6 +393,7 @@ final class AppCore {
                 case .menuSearch: self?.menuSearchCoordinator.load()
                 case .switchWindows: self?.windowSwitchCoordinator.load()
                 case .rooms, .roomWindows: self?.roomCoordinator.load()
+                case .camera: self?.cameraCoordinator.open()
                 default: break
                 }
             }
@@ -908,7 +909,11 @@ final class AppCore {
             { _ = $0.snippetsShowInLauncher },
             reproject: { $0.snippetCoordinator.applySnippetsLauncherPresence() })
         track({ _ = $0.language }, reproject: { $0.offerLanguageRelaunch() })
-        track({ _ = $0.interfaceSize }, reproject: { $0.windowController.applyInterfaceSize() })
+        track(
+            {
+                _ = $0.interfaceSize
+                _ = $0.paletteOpeningPosition
+            }, reproject: { $0.windowController.replacePanel() })
         // Settings panes did these on change; settings.json can change them with no pane open.
         track(
             { _ = $0.clipboardRetention },

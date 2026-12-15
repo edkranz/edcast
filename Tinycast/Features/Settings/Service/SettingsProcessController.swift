@@ -140,6 +140,8 @@ final class SettingsProcessController {
 
     private func perform(_ action: SettingsAction) {
         switch action {
+        case .previewLauncherAnimation:
+            core.paletteCoordinator.previewAnimation()
         case .resetLauncherRanking:
             core.launcherRanking.resetAll()
             send(makeStatus())

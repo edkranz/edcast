@@ -244,6 +244,13 @@ final class AppSettings {
         }
     }
 
+    /// Both look settings as one value, for every surface that is drawn at the launcher's size.
+    var interfaceMetrics: InterfaceMetrics {
+        InterfaceMetrics(
+            scale: interfaceSize.scale,
+            rounding: PaletteCornerRadius.rounding(for: paletteCornerRadius))
+    }
+
     /// Summon the launcher as a slim search bar that expands into the full list on typing.
     var compactMode: Bool {
         didSet { defaults.set(compactMode, forKey: Key.compactMode.rawValue) }
@@ -280,6 +287,39 @@ final class AppSettings {
 
     var iconStyle: IconStyle {
         didSet { defaults.set(iconStyle.rawValue, forKey: Key.iconStyle.rawValue) }
+    }
+
+    /// The launcher's corner in points at the standard size; every other corner follows it.
+    var paletteCornerRadius: Int {
+        didSet { defaults.set(paletteCornerRadius, forKey: Key.paletteCornerRadius.rawValue) }
+    }
+
+    var paletteAppearAnimation: PaletteAnimation {
+        didSet {
+            defaults.set(paletteAppearAnimation.rawValue, forKey: Key.paletteAppearAnimation.rawValue)
+        }
+    }
+
+    var paletteDisappearAnimation: PaletteAnimation {
+        didSet {
+            defaults.set(
+                paletteDisappearAnimation.rawValue, forKey: Key.paletteDisappearAnimation.rawValue)
+        }
+    }
+
+    /// A percentage of each animation's own pace.
+    var paletteAnimationSpeed: Int {
+        didSet { defaults.set(paletteAnimationSpeed, forKey: Key.paletteAnimationSpeed.rawValue) }
+    }
+
+    /// A remembered drag outranks this, so choosing one forgets them.
+    var paletteOpeningPosition: PaletteOpeningPosition {
+        didSet {
+            defaults.set(paletteOpeningPosition.rawValue, forKey: Key.paletteOpeningPosition.rawValue)
+            guard oldValue != paletteOpeningPosition else { return }
+            palettePositions = [:]
+            paletteExpandedCenterDisplays = []
+        }
     }
 
     /// Where a drag left the panel's top-left, per display and relative to it.
@@ -440,6 +480,11 @@ final class AppSettings {
         }
     }
 
+    /// Where a `>` command runs; one that isn't installed falls back, and the choice is kept.
+    var shellTerminal: ShellTerminal {
+        didSet { defaults.set(shellTerminal.rawValue, forKey: Key.shellTerminal.rawValue) }
+    }
+
     /// Also keyword-expansion consent, so it confirms first and never rides a backup.
     var snippetsEnabled: Bool {
         didSet { defaults.set(snippetsEnabled, forKey: Key.snippetsEnabled.rawValue) }
@@ -550,6 +595,20 @@ final class AppSettings {
     /// Doubles as camera consent, so only the Calendar pane's switch writes it.
     var cameraPreview: Bool {
         didSet { defaults.set(cameraPreview, forKey: Key.cameraPreview.rawValue) }
+    }
+
+    /// Nil follows the camera macOS prefers.
+    var cameraDevice: String? {
+        didSet { defaults.set(cameraDevice, forKey: Key.cameraDevice.rawValue) }
+    }
+
+    /// Nil lets the camera choose; one it lacks falls to its nearest.
+    var cameraResolution: CameraResolution? {
+        didSet { defaults.set(cameraResolution?.rawValue, forKey: Key.cameraResolution.rawValue) }
+    }
+
+    var cameraMirrored: Bool {
+        didSet { defaults.set(cameraMirrored, forKey: Key.cameraMirrored.rawValue) }
     }
 
     /// Nil opens meeting links in the default browser.
@@ -759,6 +818,11 @@ final class AppSettings {
         case .paletteDraggable: adopt(\.paletteDraggable, from: stored)
         case .animationsEnabled: adopt(\.animationsEnabled, from: stored)
         case .iconStyle: adopt(\.iconStyle, from: stored)
+        case .paletteCornerRadius: adopt(\.paletteCornerRadius, from: stored)
+        case .paletteAppearAnimation: adopt(\.paletteAppearAnimation, from: stored)
+        case .paletteDisappearAnimation: adopt(\.paletteDisappearAnimation, from: stored)
+        case .paletteAnimationSpeed: adopt(\.paletteAnimationSpeed, from: stored)
+        case .paletteOpeningPosition: adopt(\.paletteOpeningPosition, from: stored)
         case .palettePosition: adopt(\.palettePositions, from: stored)
         case .paletteExpandedCenterDisplays: adopt(\.paletteExpandedCenterDisplays, from: stored)
         case .fileSearchEnabled: adopt(\.fileSearchEnabled, from: stored)
@@ -774,6 +838,7 @@ final class AppSettings {
         case .notesFolder: adopt(\.notesFolder, from: stored)
         case .customCommandsEnabled: adopt(\.customCommandsEnabled, from: stored)
         case .customCommandsShowInLauncher: adopt(\.customCommandsShowInLauncher, from: stored)
+        case .shellTerminal: adopt(\.shellTerminal, from: stored)
         case .snippetsEnabled: adopt(\.snippetsEnabled, from: stored)
         case .snippetsShowInLauncher: adopt(\.snippetsShowInLauncher, from: stored)
         case .snippetsFolder: adopt(\.snippetsFolder, from: stored)
@@ -808,6 +873,9 @@ final class AppSettings {
         case .autoJoinConfirms: adopt(\.autoJoinConfirms, from: stored)
         case .autoJoinNamedProvidersOnly: adopt(\.autoJoinNamedProvidersOnly, from: stored)
         case .cameraPreview: adopt(\.cameraPreview, from: stored)
+        case .cameraDevice: adopt(\.cameraDevice, from: stored)
+        case .cameraResolution: adopt(\.cameraResolution, from: stored)
+        case .cameraMirrored: adopt(\.cameraMirrored, from: stored)
         case .meetingBrowser: adopt(\.meetingBrowserBundleID, from: stored)
         case .menuBarEvents: adopt(\.menuBarEvents, from: stored)
         case .calendarMenuBarDisplay: adopt(\.calendarMenuBarDisplay, from: stored)
@@ -947,6 +1015,19 @@ final class AppSettings {
             defaults.object(forKey: Key.animationsEnabled.rawValue) == nil
             || defaults.bool(forKey: Key.animationsEnabled.rawValue)
         iconStyle = defaults.string(forKey: Key.iconStyle.rawValue).flatMap(IconStyle.init) ?? .system
+        paletteCornerRadius = PaletteCornerRadius.clamp(
+            defaults.object(forKey: Key.paletteCornerRadius.rawValue) as? Int)
+        paletteAppearAnimation =
+            defaults.string(forKey: Key.paletteAppearAnimation.rawValue).flatMap(PaletteAnimation.init)
+            ?? .system
+        paletteDisappearAnimation =
+            defaults.string(forKey: Key.paletteDisappearAnimation.rawValue)
+            .flatMap(PaletteAnimation.init) ?? .system
+        paletteAnimationSpeed = PaletteAnimationSpeed.clamp(
+            defaults.object(forKey: Key.paletteAnimationSpeed.rawValue) as? Int)
+        paletteOpeningPosition =
+            defaults.string(forKey: Key.paletteOpeningPosition.rawValue)
+            .flatMap(PaletteOpeningPosition.init) ?? .center
         palettePositions =
             defaults.dictionary(forKey: Key.palettePosition.rawValue)
             as? [String: [Double]] ?? [:]
@@ -1005,6 +1086,8 @@ final class AppSettings {
         customCommandsShowInLauncher =
             defaults.object(forKey: Key.customCommandsShowInLauncher.rawValue) == nil
             || defaults.bool(forKey: Key.customCommandsShowInLauncher.rawValue)
+        shellTerminal =
+            defaults.string(forKey: Key.shellTerminal.rawValue).flatMap(ShellTerminal.init) ?? .ghostty
         snippetsEnabled = defaults.bool(forKey: Key.snippetsEnabled.rawValue)
         quickActionsEnabled = defaults.bool(forKey: Key.quickActionsEnabled.rawValue)
         snippetsShowInLauncher =
@@ -1045,6 +1128,12 @@ final class AppSettings {
             || defaults.bool(forKey: Key.autoJoinConfirms.rawValue)
         autoJoinNamedProvidersOnly = defaults.bool(forKey: Key.autoJoinNamedProvidersOnly.rawValue)
         cameraPreview = defaults.bool(forKey: Key.cameraPreview.rawValue)
+        cameraDevice = defaults.string(forKey: Key.cameraDevice.rawValue)
+        cameraResolution =
+            defaults.string(forKey: Key.cameraResolution.rawValue).flatMap(CameraResolution.init)
+        cameraMirrored =
+            defaults.object(forKey: Key.cameraMirrored.rawValue) == nil
+            || defaults.bool(forKey: Key.cameraMirrored.rawValue)
         meetingBrowserBundleID = defaults.string(forKey: Key.meetingBrowser.rawValue)
         // Both default to their zero case, so an unset key needs no presence check.
         menuBarEvents =

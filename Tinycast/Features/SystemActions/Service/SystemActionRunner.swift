@@ -559,14 +559,14 @@ enum SystemActionRunner {
     }
 
     /// `NSAppleEventDescriptor` isn't `Sendable`, so the two fields callers read cross instead.
-    private struct AppleScriptResult: Sendable {
+    struct AppleScriptResult: Sendable {
         let number: Int32
         let flag: Bool
     }
 
     /// A cold Finder answers in seconds, so the send never happens on the main actor.
     @discardableResult
-    private static func runAppleScript(_ source: String) async throws -> AppleScriptResult {
+    static func runAppleScript(_ source: String) async throws -> AppleScriptResult {
         try await Task.detached(priority: .userInitiated) {
             guard let script = NSAppleScript(source: source) else {
                 throw SystemActionFailure(String(localized: "The system automation could not be prepared."))

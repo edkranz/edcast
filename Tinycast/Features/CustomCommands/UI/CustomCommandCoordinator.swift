@@ -278,7 +278,40 @@ final class CustomCommandCoordinator: CustomCommandHandling {
         perform(command, arguments: arguments)
     }
 
-    /// The launcher fallback: a one-off shell line, streamed into the window every run uses.
+    /// Where a typed command goes today: the chosen terminal, or Terminal once that one is gone.
+    var shellTerminal: ShellTerminal {
+        settings.shellTerminal.resolved(isInstalled: ShellTerminalLauncher.isInstalled)
+    }
+
+    /// An empty command still opens a terminal, which is what a bare `>` asks for.
+    func openShell(running text: String, in terminal: ShellTerminal? = nil) {
+        let terminal = terminal ?? shellTerminal
+        guard terminal != .outputWindow else { return runShellCommand(text) }
+        if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
+        let command = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        Task {
+            do {
+                try await ShellTerminalLauncher.open(terminal, running: command)
+            } catch {
+                await reportTerminalFailure(terminal, error: error)
+            }
+        }
+    }
+
+    private func reportTerminalFailure(_ terminal: ShellTerminal, error: any Error) async {
+        let needsAutomation = (error as? SystemActionFailure)?.settings == .automation
+        guard
+            await core.reportFailure(
+                title: String(localized: "“\(terminal.title)” Failed"), message: error.localizedDescription,
+                symbol: "terminal",
+                recovery: needsAutomation ? String(localized: "Open System Settings…") : nil),
+            let url = URL(
+                string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
+        else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    /// One shell line streamed into the window every run uses.
     func runShellCommand(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }

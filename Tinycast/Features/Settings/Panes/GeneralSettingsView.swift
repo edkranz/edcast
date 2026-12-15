@@ -93,6 +93,8 @@ struct GeneralSettingsView: View {
                 Toggle(isOn: $settings.animationsEnabled) {
                     SettingsRowTitle(.generalAppearance, "Show animations")
                 }
+                LauncherAnimationRows()
+                CornerRadiusRow()
                 InterfaceSizeRow()
                 WindowModeRow()
                     .background {
@@ -100,6 +102,7 @@ struct GeneralSettingsView: View {
                             Color.clear.settingsAnchor(.generalCompactShortcuts)
                         }
                     }
+                OpeningPositionRow()
                 Toggle(isOn: $settings.openOnCursorScreen) {
                     SettingsRowTitle(.generalAppearance, "Follow the cursor across displays")
                 }

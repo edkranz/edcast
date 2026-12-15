@@ -195,7 +195,6 @@ final class LauncherCoordinator {
         case .switchWindowsBackwards:
             windowSwitchCoordinator.show(backwards: true)
         case .openCamera:
-            dismissPalette()
             Task { await core.cameraCoordinator.show() }
         case .define:
             core.dictionaryCoordinator.show()

@@ -4,11 +4,25 @@ struct FallbacksSettingsView: View {
     @Environment(AppCore.self) private var core
     /// Observed so a reorder or a checkbox redraws the list under the button that moved it.
     @Environment(FallbackStore.self) private var store
+    @Environment(AppSettings.self) private var settings
 
     private var fallbacks: [Fallback] { core.fallbackCoordinator.available }
 
     var body: some View {
         Form {
+            Section {
+                Picker(selection: terminalBinding) {
+                    ForEach(ShellTerminalLauncher.available) { terminal in
+                        Text(verbatim: terminal.title).tag(terminal)
+                    }
+                } label: {
+                    SettingsRowTitle(.fallbacksShell, "Run commands in")
+                    Text("Type > in the launcher, then a command.")
+                }
+            } header: {
+                SettingsSectionHeader(.fallbacksShell)
+            }
+
             Section {
                 let fallbacks = fallbacks
                 if fallbacks.isEmpty {
@@ -31,6 +45,13 @@ struct FallbacksSettingsView: View {
         .formStyle(.grouped)
         .settingsScrollTarget(.fallbacks)
         .releasesFocusOnOutsideClick()
+    }
+
+    /// Shows where a command would run, so an uninstalled choice never reads as an empty picker.
+    private var terminalBinding: Binding<ShellTerminal> {
+        Binding(
+            get: { settings.shellTerminal.resolved(isInstalled: ShellTerminalLauncher.isInstalled) },
+            set: { settings.shellTerminal = $0 })
     }
 }
 

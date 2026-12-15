@@ -125,6 +125,16 @@ final class PaletteCoordinator {
         windowController.hide(restoreFocus: restoreFocus)
     }
 
+    /// Settings' Preview button: one arrival and one departure, focus back where it was.
+    func previewAnimation() {
+        guard !windowController.isVisible else { return hidePalette() }
+        showPalette(mode: .launcher)
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            if isShowing(.launcher), queryIsBlank { hidePalette() }
+        }
+    }
+
     /// A row dragged out and landed is a finished errand, so the palette leaves as after a paste.
     func dragLanded() {
         hidePalette(restoreFocus: false)

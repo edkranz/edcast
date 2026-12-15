@@ -23,6 +23,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     private var drag: DragSession?
     private let dropGuides = PaletteDropGuideController()
     let quickLook = PaletteQuickLookController()
+    private lazy var transition = PaletteTransition(settings: core.settings)
     /// ⌘V: `Edit ▸ Paste` claims it before `sendEvent` whenever the board also carries text.
     private var pasteMonitor: Any?
     /// ⌘esc: the window server claims it, so no keystroke is left for the responder chain to see.
@@ -96,8 +97,12 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             core.palette.noteVisible(true)
             core.clipboardStore.setTextSearchActive(true)
             // Non-activating, so summoning never raises our own aux windows behind it.
-            panel.makeKeyAndOrderFront(nil)
-            panel.orderFrontRegardless()
+            let order = {
+                panel.makeKeyAndOrderFront(nil)
+                panel.orderFrontRegardless()
+            }
+            // A mode switch re-shows a panel that is already up, which is not an arrival.
+            if panel.isVisible { order() } else { transition.appear(panel, order: order) }
             // A never-activated login item can drop the first key request, so re-assert.
             DispatchQueue.main.async { [weak panel] in
                 guard let panel, panel.isVisible, !panel.isKeyWindow else { return }
@@ -155,12 +160,13 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
 
     func hide(restoreFocus: Bool) {
         NotesPanel.refusesInheritedKey = previousOwnWindow?.isVisible != true
-        panel?.orderOut(nil)
+        if let panel { transition.disappear(panel) }
         NotesPanel.refusesInheritedKey = false
         commandEscapeTap.disable()
         core.inputSourceSwitcher.endSession()
         core.calendarCoordinator.paletteDidHide()
         core.roomCoordinator.paletteDidHide()
+        core.cameraCoordinator.close()
         quickLook.close()
         core.palette.noteVisible(false)
         core.clipboardStore.setTextSearchActive(false)
@@ -501,8 +507,8 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         positionPanel(panel, collapsed: collapsed)
     }
 
-    /// A new width invalidates the placement the cached anchor encoded, so re-resolve it.
-    func applyInterfaceSize() {
+    /// A new width or opening position invalidates the cached anchor, so re-resolve it.
+    func replacePanel() {
         guard let panel else { return }
         anchor = nil
         positionPanel(panel, collapsed: core.paletteCoordinator.paletteIsCollapsed)
@@ -551,12 +557,14 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     }
 
     private func defaultAnchor(on screen: NSScreen) -> CGPoint {
-        PalettePlacement.defaultAnchor(
-            in: screen.visibleFrame, width: metrics.size.panelWidth,
-            topMarginFraction: Theme.Size.paletteTopMarginFraction)
+        PalettePlacement.anchor(
+            at: core.settings.paletteOpeningPosition, in: screen.visibleFrame,
+            expandedSize: CGSize(width: metrics.size.panelWidth, height: metrics.size.panelHeight),
+            topMarginFraction: Theme.Size.paletteTopMarginFraction,
+            edgeMargin: Theme.Size.paletteEdgeMargin)
     }
 
-    private var metrics: InterfaceMetrics { core.settings.interfaceSize.metrics }
+    private var metrics: InterfaceMetrics { core.settings.interfaceMetrics }
 }
 
 extension NSScreen {

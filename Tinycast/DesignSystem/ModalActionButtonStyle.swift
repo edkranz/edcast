@@ -25,8 +25,8 @@ struct ModalActionButtonStyle: ButtonStyle {
                 .padding(.horizontal, metrics.spacing.xl)
                 .frame(maxWidth: fillsWidth ? .infinity : nil)
                 .frame(height: metrics.size.dialogButtonHeight)
-                .contentShape(Capsule())
-                .background(Capsule().fill(fill))
+                .contentShape(metrics.pill)
+                .background(metrics.pill.fill(fill))
                 .animation(.easeOut(duration: Theme.Duration.hover), value: hovered)
                 .opacity(isEnabled ? 1 : 0.45)
                 .onHover { hovered = $0 }

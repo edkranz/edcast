@@ -139,6 +139,11 @@ Notes has no corner of its own: it clips to `panel`, so the two floating surface
 
 Always `RoundedRectangle(cornerRadius:, style: .continuous)`: continuous corners everywhere, never `.circular`.
 
+**Corner rounding is a user setting.** `InterfaceMetrics.rounding` multiplies every `metrics.radius`, so a
+palette surface reads its corner there and never from `Theme.Radius`. A control that is a full pill at the
+default uses `metrics.pill` (`PillShape`) instead of `Capsule`, or it would stay round at zero. Notes and
+Settings keep the tokens.
+
 #### Concentric corners
 
 **Where two rounded corners sit adjacent and are seen together, the inner radius is the outer radius
@@ -830,7 +835,7 @@ system-drawn and a pane reads exactly as macOS System Settings does.
   **`FeatureSwitchSection`** (a feature's master switch plus its launcher-visibility companion),
   **`SettingsFilterField`** (the filter row above a long list), **`launcherVisibilityHelp()`**, and the
   Settings editor header, fields and surface. `ModalActionButtonStyle.swift` keeps every borderless surface's actions on one
-  implementation: dialogs, Settings editors, the camera footers and the Quick Action panel.
+  implementation: dialogs, Settings editors, the camera preview footer and the Quick Action panel.
 - **A Settings editor borrows the dialog language, not its job.** `SettingsEditorPresenter` hosts the
   existing form in an activating, transparent child `NSPanel`, with the same `panel 26` Liquid Glass
   surface, native `.documentWindow` entrance and matte action buttons. AppKit gives this activating

@@ -22,10 +22,12 @@ enum SyncSettingScope {
             .quicklinksEnabled, .appleShortcutsEnabled, .aiEnabled, .dictationModel,
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
             .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
-            .clipboardEnabled:
+            .clipboardEnabled, .shellTerminal, .cameraDevice:
             nil
         case .showInMenuBar: .showInMenuBar
-        case .appearance, .animationsEnabled, .iconStyle: .appearance
+        case .appearance, .animationsEnabled, .iconStyle, .paletteCornerRadius, .paletteAppearAnimation,
+            .paletteDisappearAnimation, .paletteAnimationSpeed:
+            .appearance
         case .interfaceSize: .interfaceSize
         case .compactMode, .compactBarCommands: .windowMode
         case .aiSystemPrompt, .aiSystemPromptEnabled: .aiCommands
@@ -59,7 +61,8 @@ enum SyncSettingScope {
             .emojiGridColumns, .calendarShowInLauncher, .calendarLauncherLimit, .calendarSpan,
             .joinWindowMinutes, .autoJoinConfirms, .autoJoinNamedProvidersOnly, .meetingBrowser,
             .calendarMenuBarDisplay, .menuBarEvents, .menuBarLinkedEventsOnly,
-            .calendarMenuBarHidesWhenEmpty, .hideCurrentEvent, .extensionsShowInLauncher:
+            .calendarMenuBarHidesWhenEmpty, .hideCurrentEvent, .extensionsShowInLauncher,
+            .paletteOpeningPosition, .cameraResolution, .cameraMirrored:
             .otherSettings
         }
     }

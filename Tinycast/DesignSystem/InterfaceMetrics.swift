@@ -5,9 +5,11 @@ struct InterfaceMetrics: Equatable, Sendable {
     static let standard = InterfaceMetrics(scale: 1)
 
     let scale: CGFloat
+    /// Multiplies corners alone; 1 is `Theme`'s own rounding.
+    var rounding: CGFloat = 1
 
     var spacing: Spacing { Spacing(scale: scale) }
-    var radius: Radius { Radius(scale: scale) }
+    var radius: Radius { Radius(scale: scale * rounding) }
     var size: Size { Size(scale: scale) }
     var typography: Typography { Typography(scale: scale) }
 
@@ -150,6 +152,11 @@ struct InterfaceMetrics: Equatable, Sendable {
             scale == 1
                 ? Theme.Typography.searchField
                 : .system(size: searchFieldSize, weight: .regular)
+        }
+        var searchFieldCode: Font {
+            scale == 1
+                ? Theme.Typography.searchFieldCode
+                : .system(size: searchFieldSize, weight: .regular, design: .monospaced)
         }
         /// Isolated because `Theme`'s twin is, not because resolving a font needs main.
         @MainActor var searchFieldNSFont: NSFont {

@@ -49,6 +49,13 @@ enum SettingsFileSchema {
             }
         case .openOnCursorScreen: return bind(settings, \.openOnCursorScreen)
         case .paletteDraggable: return bind(settings, \.paletteDraggable)
+        case .paletteOpeningPosition: return bind(settings, \.paletteOpeningPosition)
+        case .paletteCornerRadius:
+            return bind(settings, \.paletteCornerRadius) { PaletteCornerRadius.clamp($0) }
+        case .paletteAppearAnimation: return bind(settings, \.paletteAppearAnimation)
+        case .paletteDisappearAnimation: return bind(settings, \.paletteDisappearAnimation)
+        case .paletteAnimationSpeed:
+            return bind(settings, \.paletteAnimationSpeed) { PaletteAnimationSpeed.clamp($0) }
         case .hyperKey: return bind(settings, \.hyperKey)
         case .hyperKeyIncludesShift: return bind(settings, \.hyperKeyIncludesShift)
         case .hyperKeyQuickPress: return bind(settings, \.hyperKeyQuickPress)
@@ -68,6 +75,7 @@ enum SettingsFileSchema {
         case .builtInCommands: return launcher.commandsBinding(for: key, owner: nil)
         case .customCommandsEnabled: return bind(settings, \.customCommandsEnabled)
         case .customCommandsShowInLauncher: return bind(settings, \.customCommandsShowInLauncher)
+        case .shellTerminal: return bind(settings, \.shellTerminal)
         case .quicklinksEnabled: return bind(settings, \.quicklinksEnabled)
         case .quicklinksShowInLauncher: return bind(settings, \.quicklinksShowInLauncher)
         case .quicklinkOpensNewWindow: return bind(settings, \.quicklinkOpensNewWindow)
@@ -168,6 +176,9 @@ enum SettingsFileSchema {
         case .hideCurrentEvent: return bind(settings, \.hideCurrentEvent)
         case .calendarCommands: return launcher.commandsBinding(for: key, owner: .calendar)
         case .extensionsShowInLauncher: return bind(settings, \.extensionsShowInLauncher)
+        case .cameraDevice: return bind(settings, \.cameraDevice)
+        case .cameraResolution: return bind(settings, \.cameraResolution)
+        case .cameraMirrored: return bind(settings, \.cameraMirrored)
         }
     }
 
@@ -183,6 +194,10 @@ extension EscapeKeyBehavior: SettingsFileRawValue {}
 extension CommandID: SettingsFileRawValue {}
 extension AppAppearance: SettingsFileRawValue {}
 extension IconStyle: SettingsFileRawValue {}
+extension PaletteAnimation: SettingsFileRawValue {}
+extension PaletteOpeningPosition: SettingsFileRawValue {}
+extension ShellTerminal: SettingsFileRawValue {}
+extension CameraResolution: SettingsFileRawValue {}
 extension AppLanguage: SettingsFileRawValue {}
 extension InterfaceSize: SettingsFileRawValue {}
 extension HyperKeyPhysicalKey: SettingsFileRawValue {}

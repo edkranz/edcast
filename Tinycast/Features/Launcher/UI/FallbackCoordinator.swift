@@ -27,9 +27,20 @@ final class FallbackCoordinator {
     /// The launcher's rows. An empty query is nobody's input, so it earns no section at all.
     func entries(for query: String) -> [(fallback: Fallback, entry: AppEntry)] {
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
+        if shellCommand(in: query) != nil {
+            return entry(for: Self.shell).map { [(Self.shell, $0)] } ?? []
+        }
         return available.filter(store.isEnabled).compactMap { fallback in
             entry(for: fallback).map { (fallback, $0) }
         }
+    }
+
+    private static let shell = Fallback.builtin(.runShellCommand)
+
+    /// Non-nil once a `>` turns the search field into a shell prompt; its checkbox switches it off.
+    func shellCommand(in query: String) -> String? {
+        guard store.isEnabled(Self.shell) else { return nil }
+        return Fallback.shellCommand(in: query)
     }
 
     /// Nil for a quicklink deleted since the order was stored.
@@ -40,11 +51,17 @@ final class FallbackCoordinator {
         }
     }
 
+    func sectionTitle(for query: String) -> String {
+        guard shellCommand(in: query) != nil else { return Fallback.sectionTitle(query: query) }
+        return String(localized: "Run in \(core.customCommandCoordinator.shellTerminal.title)")
+    }
+
     func run(_ fallback: Fallback, query: String) {
         switch fallback {
         case .builtin(.quickAI): core.quickAICoordinator.ask(query)
         case .builtin(.searchFiles): core.fileSearchCoordinator.show(query: query)
-        case .builtin(.runShellCommand): core.customCommandCoordinator.runShellCommand(query)
+        case .builtin(.runShellCommand):
+            core.customCommandCoordinator.openShell(running: Fallback.shellCommand(in: query) ?? query)
         case .builtin(.define): core.dictionaryCoordinator.show(term: query)
         case .quicklink(let id): core.quicklinkCoordinator.openQuicklink(id: id, filling: query)
         }

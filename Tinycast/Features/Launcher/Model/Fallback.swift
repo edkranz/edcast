@@ -60,6 +60,13 @@ enum Fallback: Hashable, Sendable {
         return known + available.filter { remaining[$0.id] != nil }
     }
 
+    /// What follows a leading `>`, which zsh itself would read as an output redirection.
+    static func shellCommand(in query: String) -> String? {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard query.hasPrefix(">") else { return nil }
+        return query.dropFirst().trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// The section header. A long query is elided in the middle, so “with…” always survives.
     static func sectionTitle(query: String, limit: Int = 72) -> String {
         guard query.count > limit else { return String(localized: "Use “\(query)” with…") }

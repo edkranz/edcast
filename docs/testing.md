@@ -545,6 +545,12 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 
 ### Launcher and icons
 
+- `> ls` runs in the terminal picked in Settings › Fallbacks and leaves it open for the next command; the
+  field is monospaced while the `>` is there, and quotes and `--` stay as typed
+- Every choice in General → Appearance → Launcher appears/disappears with plays from the Preview button,
+  ends with nothing left on screen, and typing during an arrival loses no key
+- Each opening position keeps the whole expanded launcher on its display; corner rounding 0 and 42 both
+  leave no square edge, glass fringe or clipped control
 - Every installed app appears; Settings panes appear under System Settings; running apps show the dot
 - Icons render with no placeholder flash on reopen, and Settings ▸ Applications scrolls without hitching,
   even with the scrollbar thumb dragged from end to end in under a second
@@ -862,7 +868,10 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Camera Preview on: ↵ on the join card opens the panel **already showing live video**: no black
   frame, no blank mid-preview; ↵ joins, Esc drops the join; the camera light goes out with the
   panel, and the first run prompts once, before any panel appears
-- With Open Camera or the join card up, changing a video effect in Control Center leaves the preview
+- Open Camera: the palette stays up with live video beside the camera list; ↓ switches camera, ⌘K and ⌘P
+  change the resolution, ↵ flashes, copies and leaves the palette open, and Esc or click-away puts the
+  camera light out
+- With the join card up, changing a video effect in Control Center leaves the preview
   live; the next click outside both the panel and system UI then closes it, and Esc does once the
   panel is clicked
 - A meeting that ends leaves the launcher results and `My Schedule` on the same minute boundary it

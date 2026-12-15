@@ -55,14 +55,16 @@ struct LauncherScreen: PaletteScreen {
         // Listed even when hidden from search: the shortcut that opened it must still be answered.
         let pinned = vm.argumentEntryID.flatMap(core.customCommands.command(entryID:))
             .map(AppEntry.init).flatMap { $0.name == vm.query ? $0 : nil }
+        let typesShell = pinned == nil && core.fallbackCoordinator.shellCommand(in: vm.query) != nil
         let ordered =
             pinned.map { AppIndex.Results(entries: [$0], matchCount: 1) }
+            ?? (typesShell ? AppIndex.Results(entries: [], matchCount: 0) : nil)
             ?? appIndex.orderedResults(
                 query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys)
         var results = ordered.entries
         var matchCount = ordered.matchCount
         // A typed web address leads: nothing the index holds answers it better.
-        if pinned == nil, let browser = CommandCatalog.openInBrowser(for: vm.query),
+        if pinned == nil, !typesShell, let browser = CommandCatalog.openInBrowser(for: vm.query),
             visibility.isVisible(browser)
         {
             results.insert(browser, at: 0)
@@ -70,11 +72,11 @@ struct LauncherScreen: PaletteScreen {
         }
         // No card over a pinned row: its fields hang off the selection, which must start on it.
         let calc =
-            pinned == nil
+            pinned == nil && !typesShell
             ? CalcMemo.evaluate(vm.query, rates: currencyRates.rates, format: core.calcNumberFormat) : nil
         // After the calculator: `#FF5733` is never arithmetic, so the two can't both answer.
-        let color = calc == nil && pinned == nil ? ColorValue.parse(vm.query) : nil
-        let files = pinned == nil ? core.fileSearchCoordinator.launcherFiles(for: vm.query) : []
+        let color = calc == nil && pinned == nil && !typesShell ? ColorValue.parse(vm.query) : nil
+        let files = pinned == nil && !typesShell ? core.fileSearchCoordinator.launcherFiles(for: vm.query) : []
         let fallbacks = core.fallbackCoordinator.entries(for: vm.query)
         let pinsFavorites = vm.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let pinnedFavorites = favorites.orderedItems(
@@ -183,20 +185,20 @@ struct LauncherScreen: PaletteScreen {
         if entry.kind == .quicklink {
             return QuicklinkArgumentsAccessory.make(
                 quicklink: quicklink(for: entry), vm: vm,
-                metrics: core.settings.interfaceSize.metrics, focus: focus,
+                metrics: core.settings.interfaceMetrics, focus: focus,
                 placement: .afterQuery, onOpenOptions: openArgumentOptions,
                 onSubmit: { activate(at: selection) })
         }
         if entry.kind == .customCommand {
             return CustomCommandArgumentsAccessory.make(
                 command: core.customCommands.command(entryID: entry.id), vm: vm,
-                metrics: core.settings.interfaceSize.metrics, focus: focus,
+                metrics: core.settings.interfaceMetrics, focus: focus,
                 onSubmit: { activate(at: selection) })
         }
         return ExtensionArgumentsAccessory.make(
             entry: entry, coordinator: core.extensionCoordinator,
             values: { name in headerFieldBinding(entry: entry, name: name) },
-            focus: focus, metrics: core.settings.interfaceSize.metrics,
+            focus: focus, metrics: core.settings.interfaceMetrics,
             onSubmit: { activate(at: selection) })
     }
 
@@ -568,7 +570,7 @@ struct LauncherScreen: PaletteScreen {
     private var fallbackSection: LauncherList.FallbackSection? {
         guard !fallbacks.isEmpty else { return nil }
         return LauncherList.FallbackSection(
-            title: Fallback.sectionTitle(query: vm.query),
+            title: core.fallbackCoordinator.sectionTitle(for: vm.query),
             entries: fallbacks.map(\.entry),
             onActivate: { activate(at: fallbackRow(at: $0)) },
             onActions: {

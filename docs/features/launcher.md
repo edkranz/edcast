@@ -343,7 +343,7 @@ order name a live row across a rename or a reinstall.
 | ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Quick AI          | a fresh Quick AI chat, question already sent (`QuickAICoordinator.ask`)               | `aiEnabled`                                               |
 | Search Files      | the file-search screen, already narrowed                                              | `fileSearchEnabled`                                       |
-| Run Shell Command | `/bin/zsh`, streamed into the Command Output window                                   | always                                                    |
+| Run Shell Command | the terminal picked in Settings › Fallbacks, or the Command Output window              | always                                                    |
 | Define Word       | the dictionary screen, already showing the entry (see [dictionary.md](dictionary.md)) | the Define Word command is visible in Settings › Commands |
 | a quicklink       | its first `{argument}`                                                                | `quicklinksEnabled`, and the link has a placeholder       |
 
@@ -357,10 +357,23 @@ would silently do nothing.
 
 **Run Shell Command carries its own switch, not the custom-command library's.** Turning off Custom
 Commands hides a library of saved commands; it says nothing about a shell line someone types
-deliberately. The fallback's checkbox is the switch. The run is an ad-hoc `CustomCommand` that is
-never stored (same streaming window, same Stop button), so `CustomCommandCoordinator` keeps
+deliberately. The fallback's checkbox is the switch. In the output window the run is an ad-hoc
+`CustomCommand` that is never stored (same streaming window, same Stop button), so `CustomCommandCoordinator` keeps
 `lastShellCommand` for the window's Rerun, which has no library entry to look up. It sources the
 shell config (`ll` should mean the reader's own alias) and takes the runner's default home directory.
+
+**A leading `>` means the shell.** `> ls` offers only this row and runs `ls`. `Fallback.shellCommand(in:)`
+drops the `>`, because zsh reads it as an output redirection: `> ls /tmp` would empty a file called `ls`
+in the home folder, then fail to execute `/tmp` with `permission denied`. While the query starts with `>`
+the field is monospaced, its icon is a terminal, and apps, files, sums and web rows stay out of the list.
+A bare `>` opens the terminal with nothing typed.
+
+**The command opens in a real terminal** (`AppSettings.shellTerminal`, Ghostty by default), so the next
+command can follow it. `ShellTerminal` holds each terminal's script and `ShellTerminalLauncher` runs it:
+Ghostty, Terminal and iTerm over Apple events, which macOS asks about once each; Warp takes none, so it
+opens a script file that deletes itself. A terminal that is not installed falls back to Terminal, and ⌘K
+runs the line in any of the others. What was typed reaches a script only through `ShellTerminal`'s own
+quoting, never by plain interpolation.
 
 **The order and the checkboxes are not in a settings backup.** The fallback list is where an import
 could arm shell execution from the launcher, which is the line `snippetsEnabled` already draws:

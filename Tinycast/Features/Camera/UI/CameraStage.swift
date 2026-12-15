@@ -9,6 +9,10 @@ struct CameraStage: View {
         switch feed {
         case .live(let capture):
             CameraFeed(session: capture, mirrored: mirrored)
+        case .starting:
+            ProgressView()
+                .controlSize(.small)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .denied:
             unavailable(String(localized: "Tinycast has no access to the camera."))
         case .noCamera:

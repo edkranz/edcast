@@ -1,65 +1,106 @@
+import AVFoundation
 import AppKit
-import SwiftUI
 
-/// Owns the standalone camera surface: one panel at a time, and the camera stops with it.
+/// Owns the camera screen's feed: the camera runs exactly while that screen is up.
 @MainActor
 @Observable
 final class CameraCoordinator {
-    private(set) var feed: CameraSession.Feed = .noCamera
-    private(set) var canSwitchCamera = false
-    /// Remembered for the launch, so reopening the command keeps the framing you were happy with.
-    var mirrored = true
+    private struct Target: Equatable {
+        let cameraID: String?
+        let resolution: CameraResolution?
+    }
+
+    private(set) var feed: CameraSession.Feed = .starting
+    private(set) var cameras: [Camera] = []
+    /// Changes once per shot, which is all the stage needs to flash.
+    private(set) var shutterToken = UUID()
 
     @ObservationIgnored private let session = CameraSession(.capture)
     @ObservationIgnored private unowned let core: AppCore
-    @ObservationIgnored private var panel: CameraPanel?
-    /// Held across the camera warm-up too, so a chord repeating into it cannot stack panels.
-    @ObservationIgnored private var opening = false
+    /// Nil means off. The loop below walks the camera to whichever was asked for last.
+    @ObservationIgnored private var target: Target?
+    @ObservationIgnored private var applied: Target?
+    @ObservationIgnored private var settling = false
+    @ObservationIgnored private var isShooting = false
+    @ObservationIgnored private var deviceChanges: [NotificationToken] = []
 
     init(core: AppCore) {
         self.core = core
     }
 
-    /// The camera settles first: a panel over a starting session shows a black stage.
+    /// The saved camera while it is attached, then the one macOS prefers.
+    var selected: Camera? {
+        let wanted = [core.settings.cameraDevice, CameraSession.defaultCameraID]
+        return wanted.lazy.compactMap { id in self.cameras.first { $0.id == id } }.first
+            ?? cameras.first
+    }
+
+    var resolution: CameraResolution? { selected?.resolution(for: core.settings.cameraResolution) }
+
+    var isLive: Bool {
+        if case .live = feed { return true }
+        return false
+    }
+
+    // MARK: - Opening
+
+    /// Permission comes first: its prompt takes the keyboard, which would close the palette.
     func show() async {
-        // A panel system UI left without key takes it back, so ↵ and Esc reach it again.
-        if let panel {
-            panel.makeKey()
-            return
+        if Permissions.cameraAccess() == .notDetermined {
+            _ = await Permissions.requestCameraAccess()
         }
-        guard !opening else { return }
-        opening = true
-        defer { opening = false }
-        feed = await session.start()
-        canSwitchCamera = session.hasMultipleDevices
-        present()
+        core.paletteCoordinator.togglePalette(mode: .camera)
+    }
+
+    func open() {
+        guard target == nil else { return }
+        feed = .starting
+        refreshCameras()
+        watchDevices()
+        retarget()
     }
 
     func close() {
-        guard let closing = panel else { return }
-        panel = nil
-        closing.onAction = nil
-        // The camera goes with the panel, not before it: tearing it down mid-close blanks the feed.
-        closing.orderOutAnimated { [weak self] in
-            // Unless a panel raised inside the close already owns the camera.
-            guard let self, !opening, panel == nil else { return }
-            session.stop()
-        }
+        guard target != nil else { return }
+        target = nil
+        deviceChanges = []
+        feed = .starting
+        settle()
     }
 
-    func switchCamera() {
-        Task { await session.switchToNextDevice() }
+    /// A mode change lands a render late, by which time the palette may have gone.
+    func screenDidChange(to mode: PaletteMode) {
+        if mode == .camera, core.paletteCoordinator.isVisible { open() } else { close() }
     }
 
-    /// The panel goes with the shot: the command is done, and the camera light goes out with it.
+    // MARK: - Choosing
+
+    func select(_ camera: Camera) {
+        guard camera.id != selected?.id else { return }
+        core.settings.cameraDevice = camera.id
+        retarget()
+    }
+
+    /// Nil hands the choice back to the camera.
+    func select(_ resolution: CameraResolution?) {
+        core.settings.cameraResolution = resolution
+        retarget()
+    }
+
+    func toggleMirrored() {
+        core.settings.cameraMirrored.toggle()
+    }
+
+    // MARK: - Shooting
+
+    /// The screen stays: one shot is rarely the one you keep.
     func takePhoto() {
-        guard case .live = feed else { return }
-        let mirrored = mirrored
-        let shooting = panel
+        guard isLive, !isShooting else { return }
+        isShooting = true
+        shutterToken = UUID()
         Task {
-            let png = await session.capturePhoto(mirrored: mirrored)
-            if panel === shooting { close() }
-            guard let png else {
+            defer { isShooting = false }
+            guard let png = await session.capturePhoto(mirrored: core.settings.cameraMirrored) else {
                 core.showMessage(String(localized: "Couldn't take the photo"), tone: .danger)
                 return
             }
@@ -69,18 +110,52 @@ final class CameraCoordinator {
         }
     }
 
-    private func present() {
-        let hosting = NSHostingView(rootView: CameraView(coordinator: self).motionScope())
-        hosting.setFrameSize(hosting.fittingSize)
-        let panel = CameraPanel(content: hosting)
-        panel.onAction = { [weak self] action in
-            guard let self else { return }
-            if action == .primary { takePhoto() } else { close() }
+    // MARK: - Private
+
+    private func refreshCameras() {
+        cameras = CameraSession.cameras
+    }
+
+    private func watchDevices() {
+        let center = NotificationCenter.default
+        let changes = [
+            AVCaptureDevice.wasConnectedNotification, AVCaptureDevice.wasDisconnectedNotification
+        ]
+        deviceChanges = changes.map { name in
+            let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.devicesChanged() }
+            }
+            return NotificationToken(token, center: center)
         }
-        self.panel = panel
-        panel.centerOnCursorScreen()
-        // Non-activating like the palette: key focus without pulling the user out of their app.
-        panel.makeKeyAndOrderFront(nil)
-        panel.orderFrontRegardless()
+    }
+
+    private func devicesChanged() {
+        guard target != nil else { return }
+        refreshCameras()
+        retarget()
+    }
+
+    private func retarget() {
+        target = Target(cameraID: selected?.id, resolution: resolution)
+        settle()
+    }
+
+    /// One camera change at a time, so a held arrow key ends on its last row and not a pile-up.
+    private func settle() {
+        guard !settling else { return }
+        settling = true
+        Task {
+            while applied != target {
+                let next = target
+                if let next {
+                    let result = await session.start(camera: next.cameraID, resolution: next.resolution)
+                    if target == next { feed = result }
+                } else {
+                    await session.stop().value
+                }
+                applied = next
+            }
+            settling = false
+        }
     }
 }

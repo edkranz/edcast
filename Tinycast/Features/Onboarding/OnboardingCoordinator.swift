@@ -53,7 +53,7 @@ final class OnboardingCoordinator {
     }
 
     private func prepareWizard(on screen: NSScreen?) -> Chrome {
-        let paletteSize = core.settings.interfaceSize.metrics.size
+        let paletteSize = core.settings.interfaceMetrics.size
         var size = CGSize(width: paletteSize.panelWidth, height: paletteSize.panelHeight)
         if let bounds = screen?.visibleFrame {
             size.width = min(size.width, bounds.width - Theme.Onboarding.inset * 2)

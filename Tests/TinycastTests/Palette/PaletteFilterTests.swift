@@ -27,6 +27,9 @@ struct PaletteFilterTests {
         Press(
             testDescription: "the dictionary switches between dictionary and thesaurus",
             mode: .dictionary, expected: .dictionaryScope),
+        Press(
+            testDescription: "the camera opens its resolutions",
+            mode: .camera, expected: .cameraResolution),
         Press(testDescription: "Quick AI opens its model selector", mode: .ai, expected: .aiModel),
         Press(
             testDescription: "a running command's own dropdown answers on its own screen",

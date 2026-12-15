@@ -94,6 +94,8 @@ enum Theme {
         static let noteTrafficLightInset: CGFloat = 20
         /// Fraction of visible height above the palette's top edge; it grows downward.
         static let paletteTopMarginFraction: CGFloat = 0.18
+        /// The gap an edge or corner opening position leaves to its display's edge.
+        static let paletteEdgeMargin: CGFloat = 16
         /// The search row; padded alike above and below, it is the compact bar's whole height.
         static let headerHeight: CGFloat = 36
         /// Fixed slot for the header glyph, so the field starts at one x in every mode.
@@ -284,8 +286,6 @@ enum Theme {
         static let dialogIcon: CGFloat = 32
         /// 16:9 at the dialog's own width, so the two surfaces read as siblings.
         static let cameraPreview = CGSize(width: 420, height: 236)
-        /// 16:9 again, wider: the standalone camera is the surface, not a confirmation on one.
-        static let cameraStage = CGSize(width: 560, height: 315)
         /// Wider than a dialog: a Quick Action's result is prose to read, not a sentence to answer.
         static let quickActionPanel: CGFloat = 520
         /// Matched to the title's cap height; a row-sized glyph beside it reads as an error.
@@ -332,6 +332,7 @@ enum Theme {
         static let dropGuide: TimeInterval = 0.24
         static let tooltipDelay: TimeInterval = 0.4
         static let hover: TimeInterval = 0.12
+        static let shutter: TimeInterval = 0.35
         static let menuChevron: TimeInterval = 0.34
         static let copyFeedback: TimeInterval = 1.2
         static let chatFooter: TimeInterval = 0.12
@@ -386,6 +387,9 @@ enum Theme {
         /// One size, two frameworks: `TextTrailingDragHandle` measures what the field renders.
         static let searchFieldSize: CGFloat = 20
         static let searchField = Font.system(size: searchFieldSize, weight: .regular)
+        /// The field while a `>` makes it a shell prompt.
+        static let searchFieldCode = Font.system(
+            size: searchFieldSize, weight: .regular, design: .monospaced)
         /// `NSFont` is not `Sendable`, hence the isolation; every reader is a view anyway.
         @MainActor static let searchFieldNSFont = NSFont.systemFont(
             ofSize: searchFieldSize, weight: .regular)

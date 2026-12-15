@@ -137,6 +137,12 @@ Where a number has a special case, the case is a word:
 | `calendar.menuBar`                      | `"disabled"`, `"meetingIcon"`, `"meetingTitle"`                             |
 | `calendar.menuBarUpcomingEvents`        | `"today"`, or 2, 5, 10, 30 minutes before                                   |
 | `calendar.hideCurrentEventAfterMinutes` | `"never"`, 0 (as it starts), 5, 10, 30                                      |
+| `appearance.openingPosition`            | `"topLeft"`, `"top"`, … `"center"` … `"bottomRight"`                        |
+| `appearance.cornerRadius`               | 0 to 42 points; 26 is the default                                           |
+| `appearance.appearAnimation`            | `"system"`, `"none"`, `"fade"`, `"pop"`, `"genie"`, `"jelly"`, …, `"surprise"` |
+| `appearance.animationSpeedPercent`      | 25 to 300                                                                   |
+| `commands.shellTerminal`                | `"ghostty"`, `"terminal"`, `"iterm"`, `"warp"`, `"outputWindow"`            |
+| `camera.resolution`                     | `"1920x1080"`, or `null` for Automatic                                      |
 | `windowManagement.gap`                  | 0 to 64                                                                     |
 | `snippets.folder`, `notes.folder`       | an absolute or `~/` path, or `null` for Application Support                 |
 

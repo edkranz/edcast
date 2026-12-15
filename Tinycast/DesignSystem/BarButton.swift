@@ -28,7 +28,7 @@ enum BarButtonChrome {
     func shape(_ metrics: InterfaceMetrics) -> AnyShape {
         switch self {
         case .capsule:
-            return AnyShape(Capsule())
+            return AnyShape(metrics.pill)
         case .rounded:
             return AnyShape(
                 RoundedRectangle(cornerRadius: metrics.radius.barControl, style: .continuous))

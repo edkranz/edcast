@@ -19,6 +19,43 @@ struct PalettePlacementTests {
     /// The largest palette still has to land on the smallest display Tinycast supports.
     static let smallest = CGRect(x: 0, y: 0, width: 1440, height: 875)
 
+    // MARK: The opening position
+
+    static let expanded = CGSize(width: width, height: metrics.size.panelHeight)
+
+    static func opening(_ position: PaletteOpeningPosition, on display: CGRect) -> CGPoint {
+        PalettePlacement.anchor(
+            at: position, in: display, expandedSize: expanded, topMarginFraction: topFraction,
+            edgeMargin: Theme.Size.paletteEdgeMargin)
+    }
+
+    @Test(arguments: [laptop, external, smallest])
+    func theCenterIsWhereItAlwaysWas(_ display: CGRect) {
+        #expect(
+            Self.opening(.center, on: display)
+                == PalettePlacement.defaultAnchor(
+                    in: display, width: Self.width, topMarginFraction: Self.topFraction))
+    }
+
+    /// The panel grows downward from its anchor, so even a bottom corner needs the room below.
+    @Test(arguments: PaletteOpeningPosition.allCases, [laptop, external, smallest])
+    func everyOpeningPositionFitsTheWholeLauncher(
+        _ position: PaletteOpeningPosition, _ display: CGRect
+    ) {
+        let anchor = Self.opening(position, on: display)
+        let panel = CGRect(
+            x: anchor.x, y: anchor.y - Self.expanded.height, width: Self.width,
+            height: Self.expanded.height)
+        #expect(display.contains(panel))
+    }
+
+    @Test func theTopRightHugsItsCorner() {
+        let anchor = Self.opening(.topRight, on: Self.external)
+        let margin = Theme.Size.paletteEdgeMargin
+        #expect(anchor.x + Self.width == Self.external.maxX - margin)
+        #expect(anchor.y == Self.external.maxY - margin)
+    }
+
     // MARK: The glass window
 
     @Test(arguments: InterfaceSize.allCases, [CGPoint(x: 250, y: 900), CGPoint(x: -1200, y: -80)])
