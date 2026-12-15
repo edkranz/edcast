@@ -183,7 +183,7 @@ struct LanguageTests {
     func theCameraPrivacyPromptLoads(_ language: AppLanguage) throws {
         let prompt = try Self.strings(for: language)
             .localizedString(forKey: "NSCameraUsageDescription", value: nil, table: "InfoPlist")
-        #expect(prompt.contains("Tinycast"))
+        #expect(prompt.contains("Edcast"))
     }
 
     @Test(arguments: [AppLanguage.english, .french], rootSearchTerms)

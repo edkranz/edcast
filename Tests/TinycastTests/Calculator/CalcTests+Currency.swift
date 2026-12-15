@@ -349,42 +349,35 @@ extension CalcTests {
 
     // MARK: Feed snapshots
 
-    /// A pair whose base isn't the source and a nonsense rate, both of which must be dropped.
-    static let fiatFeed = Data(
-        #"{"success":true,"source":"USD","quotes":{"USDEUR":0.9,"EURGBP":0.8,"USDBAD":-1}}"#.utf8)
-    /// Quoted the other way round: 1 BTC costs 20,000 USD, so the table stores 0.00005.
-    static let cryptoFeed = Data(#"{"success":true,"target":"USD","rates":{"BTC":20000}}"#.utf8)
+    private static func feed(_ rates: String) -> Data { Data("{\"date\":\"2026-01-01\",\"usd\":{\(rates)}}".utf8) }
 
     @Test func aFiatOnlySnapshotIsIncomplete() throws {
         let snapshot = try CurrencyFeed.snapshot(
-            fiat: Self.fiatFeed, crypto: nil, now: try Date(Self.now, strategy: .iso8601))
+            Self.feed(#""eur":0.9"#), now: try Date(Self.now, strategy: .iso8601))
         #expect(snapshot.rates.rates == ["USD": 1, "EUR": 0.9])
         #expect(!snapshot.complete)
     }
 
-    @Test func bothFeedsMakeACompleteSnapshot() throws {
+    @Test func coinsAreStoredAsUnitsPerDollarLikeFiat() throws {
         let snapshot = try CurrencyFeed.snapshot(
-            fiat: Self.fiatFeed, crypto: Self.cryptoFeed, now: try Date(Self.now, strategy: .iso8601))
-        #expect(snapshot.rates.rates == ["USD": 1, "EUR": 0.9, "BTC": 1.0 / 20_000])
+            Self.feed(#""eur":0.9,"btc":0.00005"#), now: try Date(Self.now, strategy: .iso8601))
+        #expect(snapshot.rates.rates == ["USD": 1, "EUR": 0.9, "BTC": 0.00005])
         #expect(snapshot.complete)
     }
 
-    @Test func aCoinFeedQuotedAgainstAnotherBaseIsIgnored() throws {
-        let euroCoins = Data(#"{"success":true,"target":"EUR","rates":{"BTC":20000}}"#.utf8)
+    /// The feed quotes hundreds of tokens nothing here names, and a broken publish can quote zero.
+    @Test func unknownCodesAndNonsenseRatesAreDropped() throws {
         let snapshot = try CurrencyFeed.snapshot(
-            fiat: Self.fiatFeed, crypto: euroCoins, now: try Date(Self.now, strategy: .iso8601))
+            Self.feed(#""eur":0.9,"1inch":20.8,"gbp":-1,"jpy":0"#),
+            now: try Date(Self.now, strategy: .iso8601))
         #expect(snapshot.rates.rates == ["USD": 1, "EUR": 0.9])
-        #expect(!snapshot.complete)
     }
 
-    @Test(arguments: [
-        #"{"success":true,"source":"USD","quotes":{}}"#,
-        #"{"success":false,"source":"USD","quotes":{"USDEUR":0.9}}"#
-    ])
-    func aFeedWithNothingUsableThrows(_ fiat: String) throws {
+    @Test(arguments: [#"{"usd":{}}"#, #"{"usd":{"1inch":20.8}}"#, #"{"eur":{"usd":1.1}}"#])
+    func aFeedWithNothingUsableThrows(_ body: String) throws {
         let now = try Date(Self.now, strategy: .iso8601)
         #expect(throws: (any Error).self) {
-            try CurrencyFeed.snapshot(fiat: Data(fiat.utf8), crypto: nil, now: now)
+            try CurrencyFeed.snapshot(Data(body.utf8), now: now)
         }
     }
 

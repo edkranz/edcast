@@ -1,58 +1,33 @@
 import Foundation
 
-/// Decodes the rate feeds into one snapshot. Pure, so `CalcTests` covers it; the store does the IO.
+/// Decodes the public rate table into one snapshot. Pure, so `CalcTests` covers it.
 enum CurrencyFeed {
-    /// Fiat quotes are keyed `<base><code>` and omit the base's own row.
-    private struct FiatPayload: Decodable {
-        let success: Bool
-        let source: String
-        let quotes: [String: Double]
+    /// The feed names the base in lowercase and quotes every code as units of it.
+    private struct Payload: Decodable {
+        let usd: [String: Double]
     }
 
-    /// Crypto is quoted the other way round — one unit costs this much of `target`.
-    private struct CryptoPayload: Decodable {
-        let success: Bool
-        let target: String
-        let rates: [String: Double]
-    }
+    /// The table mixes in hundreds of minor tokens, so only the codes the app knows get through.
+    private static let knownCodes = Set(CurrencyData.all.map(\.code)).union(CalcCurrency.cryptoCodes)
 
-    /// One units-per-base table from both feeds; `complete` is false when the coins didn't land.
+    /// One units-per-base table; `complete` is false when it prices no coin.
     static func snapshot(
-        fiat: Data, crypto: Data?, now: Date
+        _ data: Data, now: Date
     ) throws -> (rates: CurrencyRates, complete: Bool) {
-        let payload = try JSONDecoder().decode(FiatPayload.self, from: fiat)
-        let base = payload.source
-        guard payload.success, base.count == 3 else { throw URLError(.cannotParseResponse) }
-
+        let payload = try JSONDecoder().decode(Payload.self, from: data)
         var rates: [String: Double] = [:]
-        rates.reserveCapacity(payload.quotes.count + 1)
-        for (pair, rate) in payload.quotes where usable(rate) {
-            guard pair.count == 6, pair.hasPrefix(base) else { continue }
-            rates[String(pair.dropFirst(3))] = rate
+        for (code, rate) in payload.usd where rate > 0 && rate.isFinite {
+            let code = code.uppercased()
+            if knownCodes.contains(code) { rates[code] = rate }
         }
-        guard !rates.isEmpty else { throw URLError(.cannotParseResponse) }
-        rates[base] = 1
-
-        var coins = 0
-        // Last, so the coin feed's own price wins for a symbol the fiat table also quotes.
-        if let crypto, let payload = try? JSONDecoder().decode(CryptoPayload.self, from: crypto),
-            payload.success, payload.target == base
-        {
-            for (code, price) in payload.rates where usable(price) && usable(1 / price) {
-                rates[code] = 1 / price
-                coins += 1
-            }
-        }
-
-        return (CurrencyRates(base: base, rates: rates, fetchedAt: now), coins > 0)
+        rates["USD"] = 1
+        guard rates.count > 1 else { throw URLError(.cannotParseResponse) }
+        let snapshot = CurrencyRates(base: "USD", rates: rates, fetchedAt: now)
+        return (snapshot, pricesCoins(snapshot))
     }
 
     /// Only whole snapshots are persisted, so a cached one pricing no coin predates them entirely.
     static func pricesCoins(_ snapshot: CurrencyRates) -> Bool {
         CalcCurrency.cryptoCodes.contains { snapshot.rates[$0] != nil }
-    }
-
-    private static func usable(_ rate: Double) -> Bool {
-        rate > 0 && rate.isFinite
     }
 }

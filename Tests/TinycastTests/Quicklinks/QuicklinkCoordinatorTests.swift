@@ -39,7 +39,7 @@ struct QuicklinkCoordinatorTests {
 
         await scenario.coordinator.openQuicklink(id: scenario.quicklink.id)?.value
 
-        #expect(scenario.interactions.messages == ["Allow Tinycast to use Accessibility in System Settings"])
+        #expect(scenario.interactions.messages == ["Allow Edcast to use Accessibility in System Settings"])
         #expect(scenario.interactions.launched.isEmpty)
     }
 

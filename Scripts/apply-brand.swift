@@ -60,7 +60,10 @@ func catalogKeys(_ name: String) -> [String] {
 
 let infoPlist = contents.appending(path: "Info.plist")
 guard let info = read(infoPlist) else { fail("no Info.plist at \(infoPlist.path)") }
-write(rebrand(info) as! [String: Any], to: infoPlist, format: .xml)
+var renamed = rebrand(info) as! [String: Any]
+// The file on disk keeps its name, and a Debug build's is "Tinycast Dev".
+renamed["CFBundleExecutable"] = info["CFBundleExecutable"]
+write(renamed, to: infoPlist, format: .xml)
 
 let keysNamingUpstream = catalogKeys("Localizable")
 let localizations = (try? FileManager.default.contentsOfDirectory(at: resources, includingPropertiesForKeys: nil))?

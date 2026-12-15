@@ -862,22 +862,21 @@ The fetch runs on a private **cacheless** `URLSession` (`.ephemeral`, `urlCache 
 `Cache-Control: public, max-age=…`, so the shared session would keep a second copy in the on-disk
 `URLCache` that deleting the snapshot doesn't touch.
 
-Both feeds are served by the website's Worker at `tinycast.dev/api/v1/currencies`, which reshapes the
-CC0 [exchange-api](https://github.com/fawazahmed0/exchange-api) daily snapshot and edge-caches it
-(see `website/worker/currencies.ts`).
+Rates come straight from the CC0 [exchange-api](https://github.com/fawazahmed0/exchange-api) daily
+snapshot: Cloudflare Pages first, then jsDelivr, whose `@latest` lags. Upstream Tinycast reads the same
+table through a Worker on its own site; Edcast does not contact that site ([FORK.md](../../FORK.md)).
 
-Rates come from `CurrencyRateStore` (`Calculator/Service/`, owned by `AppCore`), which issues two
-requests concurrently: the fiat table, keyed `<base><code>` with the base's own row omitted, and the
-coin table, which quotes the **inverse**: one coin priced in the base. `CurrencyFeed` folds both
-into the single units-per-base map `CurrencyRates` stores, inverting the coins on the way in and
-merging them last so a symbol both feeds quote takes the coin feed's own price. One flat table means
-`convert(_:from:to:)` cross-rates fiat against crypto with no special case anywhere downstream.
+`CurrencyRateStore` (`Calculator/Service/`, owned by `AppCore`) makes one request, and `CurrencyFeed`
+turns it into the units-per-base map `CurrencyRates` stores. The table already quotes fiat and coins the
+same way, as units per dollar, and mixes in hundreds of tokens, so only codes in `CurrencyData` and
+`CalcCurrency.cryptoCodes` are kept. One flat table means `convert(_:from:to:)` cross-rates fiat against
+crypto with no special case anywhere downstream.
 
-The fiat half is required; the coins are best-effort. A run that misses them still answers for the
-session but is **not** written to disk, and retries in **30 minutes** rather than waiting out the day.
-Both halves of that follow from the store scheduling off the newest _whole_ snapshot rather than off
-whatever `rates` currently holds: a partial one answers without resetting the clock, so it can neither
-park the loop for a day nor be reloaded at launch as though it were complete.
+A snapshot that prices no coin still answers for the session but is **not** written to disk, and retries
+in **30 minutes** rather than waiting out the day. Both halves of that follow from the store scheduling
+off the newest _whole_ snapshot rather than off whatever `rates` currently holds: a partial one answers
+without resetting the clock, so it can neither park the loop for a day nor be reloaded at launch as
+though it were complete.
 
 The same rule absorbs a cached snapshot written before crypto existed. It still prices fiat, so it is
 served rather than discarded, but it counts as no age at all, so the store re-fetches immediately
