@@ -14,7 +14,7 @@ enum AppPaths {
         root(.applicationSupportDirectory, bundleID: bundleID)
     }
 
-    /// `~/.config/tinycast/settings.json`; another channel suffixes the folder, as `tinycast-dev`.
+    /// `~/.config/edcast/settings.json`; another channel suffixes the folder, as `edcast-dev`.
     static func settingsFile(
         bundleID: String = Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast"
     ) -> URL {
@@ -55,10 +55,10 @@ enum AppPaths {
     }
 
     private static func configFolderName(bundleID: String) -> String {
-        let stable = "com.abueammar.tinycast"
-        if bundleID == stable { return "tinycast" }
+        let stable = "au.kranz.edcast"
+        if bundleID == stable { return "edcast" }
         guard bundleID.hasPrefix(stable + ".") else { return bundleID }
-        return "tinycast-" + bundleID.dropFirst(stable.count + 1)
+        return "edcast-" + bundleID.dropFirst(stable.count + 1)
     }
 
     private static func root(

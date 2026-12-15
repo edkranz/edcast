@@ -5133,6 +5133,7 @@
 				6E13E657DC484EA7935E1C3A /* Sources */,
 				0E8F5C3C217EFF5576B2CB4F /* Resources */,
 				4AAF1BA4D980892A8FDF2D3E /* Embed Dependencies */,
+				DD863CC84C921E00036DD996 /* Apply brand */,
 			);
 			buildRules = (
 			);
@@ -5253,6 +5254,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		DD863CC84C921E00036DD996 /* Apply brand */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Apply brand";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "xcrun --sdk macosx swift \"$SRCROOT/Scripts/apply-brand.swift\"";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		385BC383D52E5167B280638A /* Sources */ = {
@@ -6564,6 +6587,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER)";
 				PRODUCT_MODULE_NAME = Tinycast;
+				PRODUCT_NAME = Edcast;
 				PROVISIONING_PROFILE_SPECIFIER = "$(TINYCAST_PROVISIONING_PROFILE)";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -6639,11 +6663,12 @@
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 				TINYCAST_APS_ENVIRONMENT = development;
-				TINYCAST_BUNDLE_IDENTIFIER = com.abueammar.tinycast.dev;
+				TINYCAST_BRAND_NAME = Edcast;
+				TINYCAST_BUNDLE_IDENTIFIER = au.kranz.edcast.dev;
 				TINYCAST_CLOUDKIT_ENVIRONMENT = Development;
 				TINYCAST_ENTITLEMENTS = Tinycast/Tinycast.entitlements;
 				TINYCAST_PROVISIONING_PROFILE = "";
-				TINYCAST_URL_SCHEME = "tinycast-dev";
+				TINYCAST_URL_SCHEME = "edcast-dev";
 			};
 			name = Debug;
 		};
@@ -6656,7 +6681,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.abueammar.tinycast.ClipboardTextHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.edcast.ClipboardTextHelper;
 				PRODUCT_MODULE_NAME = ClipboardTextHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -6673,7 +6698,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.abueammar.tinycast.FileIndexHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.edcast.FileIndexHelper;
 				PRODUCT_MODULE_NAME = FileIndexHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -6707,7 +6732,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.abueammar.tinycast.FileIndexHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.edcast.FileIndexHelper;
 				PRODUCT_MODULE_NAME = FileIndexHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -6782,11 +6807,12 @@
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 				TINYCAST_APS_ENVIRONMENT = production;
-				TINYCAST_BUNDLE_IDENTIFIER = com.abueammar.tinycast;
+				TINYCAST_BRAND_NAME = Edcast;
+				TINYCAST_BUNDLE_IDENTIFIER = au.kranz.edcast;
 				TINYCAST_CLOUDKIT_ENVIRONMENT = Production;
 				TINYCAST_ENTITLEMENTS = Tinycast/Tinycast.entitlements;
 				TINYCAST_PROVISIONING_PROFILE = "";
-				TINYCAST_URL_SCHEME = tinycast;
+				TINYCAST_URL_SCHEME = edcast;
 			};
 			name = Release;
 		};
@@ -6800,7 +6826,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.abueammar.tinycast.ClipboardTextHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.edcast.ClipboardTextHelper;
 				PRODUCT_MODULE_NAME = ClipboardTextHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;

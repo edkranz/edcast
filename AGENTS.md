@@ -162,3 +162,8 @@ Each item is explained in [testing.md](docs/testing.md#definition-of-done).
 - The Debug build compiles with **no new warnings**.
 - `./Scripts/lint.sh` is clean, which includes the `Model/` purity check and the test-shape check.
 - Any doc your change made wrong is fixed in the same commit.
+
+## This fork
+
+This checkout is **Edcast**, a fork of Tinycast. Read [FORK.md](FORK.md) before touching its identity,
+releases or an upstream merge.

@@ -64,9 +64,9 @@ struct UpdatesTests {
     }
 
     @Test(arguments: [
-        (String?.some("com.abueammar.tinycast"), ReleaseChannel.stable, true),
-        ("com.abueammar.tinycast.beta", .beta, true),
-        ("com.abueammar.tinycast.dev", .development, false),
+        (String?.some("au.kranz.edcast"), ReleaseChannel.stable, true),
+        ("au.kranz.edcast.beta", .beta, true),
+        ("au.kranz.edcast.dev", .development, false),
         (String?.none, .development, false)
     ])
     func bundleIdentitySelectsWhetherAndHowTheAppUpdates(

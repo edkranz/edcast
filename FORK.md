@@ -1,0 +1,110 @@
+# Edcast fork
+
+Edcast is a fork of [Tinycast](https://github.com/abue-ammar/tinycast). It ships under its own name,
+bundle ID, update feed and signing identity, and keeps upstream's source tree as it is, so that
+merging upstream stays cheap. The docs under `docs/` describe upstream. Where they disagree with this
+file, this file is correct for Edcast.
+
+## What the fork changes
+
+Only the shipped identity changes. The `Tinycast/` folder, the `Tinycast` module, the type names and
+the string catalogs stay as upstream has them.
+
+| Fact                 | Edcast                                       | Where                                         |
+| -------------------- | -------------------------------------------- | --------------------------------------------- |
+| App name             | `Edcast.app` (`Edcast Beta.app` for beta)    | `project.yml`, `edcast-release.yml`           |
+| Bundle ID            | `au.kranz.edcast`, `.beta`, `.dev`           | `project.yml`, `ReleaseChannel.swift`         |
+| URL scheme           | `edcast://` (`edcast-dev://` for Debug)      | `project.yml`, `ExtensionDeepLink.swift`      |
+| Settings file        | `~/.config/edcast/settings.json`             | `AppPaths.swift`                              |
+| Update feed          | releases of `edkranz/edcast`                 | `ReleaseFeed.swift`                           |
+| Update key           | Edcast's own Ed25519 key                     | `TinycastUpdatePublicKey` in `Info.plist`     |
+| Signing              | `Developer ID Application: Edward Kranz (G7M3U84J7A)` | `edcast-release.yml`, `edcast-install.sh` |
+| Text in the UI       | "Edcast"                                     | `Scripts/apply-brand.swift` (build phase)     |
+
+**The UI text is renamed at build time, not in the source.** Around 900 strings in
+`Localizable.xcstrings` say "Tinycast", and upstream edits that file all the time. The **Apply brand**
+build phase runs `Scripts/apply-brand.swift` on the built app before Xcode signs it. The script
+replaces `Tinycast` with `TINYCAST_BRAND_NAME` in `Info.plist` and in every compiled string table.
+It also adds English entries for keys that contain the name. So the menus, the dialogs and the
+permission prompts say "Edcast" in all nine languages, and the catalogs stay identical to upstream.
+Lowercase identifiers, such as the `com.tinycast.backup` type and the `.tinycast` backup extension,
+are not changed.
+
+The Debug app keeps the name `Tinycast Dev`, so the VS Code tasks and the test host stay as upstream
+has them.
+
+## Syncing with upstream
+
+```sh
+git fetch upstream
+git merge upstream/main
+```
+
+Use a merge, not a rebase. Do not use GitHub's **Discard commits** button: it removes the fork's
+changes. GitHub's **Sync fork → Update branch** button is safe when there are no conflicts.
+
+The fork edits a small number of lines, so conflicts are rare. They can occur only in these places:
+
+- **`Tinycast.xcodeproj/project.pbxproj`**: do not resolve this file by hand. Resolve
+  `project.yml` first, then run `xcodegen generate` and `git add Tinycast.xcodeproj`.
+- **`project.yml`**: keep upstream's change and the fork's identity lines.
+- **The Swift lines in the table above**: keep the Edcast value.
+- **New "Tinycast" identifiers from upstream**: after a merge, run
+  `git diff ORIG_HEAD -- Tinycast | grep -n 'abueammar\|abue-ammar'`. If upstream added a new
+  hard-coded bundle ID or repository that has an effect on behavior, point it at Edcast. The
+  `?? "com.abueammar.tinycast"` fallbacks are never used, so leave them.
+
+Upstream's `.github/workflows/release.yml` is not changed in the fork, and the fork does not use it.
+The website and GitLab-mirror workflows check that the repository is upstream's, so they do nothing
+here.
+
+## Releasing
+
+To release, go to **Actions → Edcast Release → Run workflow**, then choose the channel and the base
+version. The workflow runs on GitHub's `xcode-27` runner, which is free for a public repository. It
+builds the app, signs it with the Developer ID, notarizes and staples it, and publishes
+`Edcast-<version>.dmg`. It also publishes `Tinycast-<version>.zip` and the `.sig` file that the in-app
+updater reads. The zip keeps upstream's name because `ReleaseFeed` looks for that exact asset. Installed
+copies update themselves from these releases.
+
+### One-time setup
+
+1. **Developer ID `.p12`**: open Keychain Access, then go to **My Certificates**. Select only
+   `Developer ID Application: Edward Kranz (G7M3U84J7A)`, then choose **File → Export Items…**. Save
+   the file with a password.
+2. **Notary API key**: go to App Store Connect, then **Users and Access → Integrations → Team Keys**.
+   Create a key with **Developer** access, download `AuthKey_<id>.p8`, and note the issuer ID.
+3. Run the script. It creates the `release` environment, which deploys from `main` only, and sets the
+   six secrets. The update key comes from your login Keychain:
+
+   ```sh
+   ./Scripts/edcast-release-secrets.sh ~/Desktop/DeveloperID.p12 ~/Downloads/AuthKey_ABC123.p8 <issuer-id>
+   ```
+
+4. Delete the `.p12` and the `.p8` from disk.
+
+**The update key** is a generic password in your login Keychain called **Edcast update signing key**.
+Its public half is in `Info.plist`. Back it up, for example in a password manager. If you lose it,
+the next release can still install, because the Developer ID team matches. But never change both
+the key and the team in the same release ([signing.md](docs/signing.md#update-trust)).
+
+### Not carried over from upstream
+
+- **iCloud Sync**: it needs a CloudKit container and Developer ID provisioning profiles on Edcast's
+  team. Release builds use the base entitlements, and the iCloud pane says that sync is unavailable.
+- **Homebrew cask, website, Discord announcement**.
+
+## Installing a local build
+
+```sh
+./Scripts/edcast-install.sh          # version of the latest Edcast release
+./Scripts/edcast-install.sh 0.3.0    # a specific version
+```
+
+The script needs Xcode 27. It builds a Release app signed with the Developer ID, checks the signature
+with `verify-signature.sh`, replaces `/Applications/Edcast.app`, and opens it. Because the identity
+stays the same across builds, Accessibility and the other permissions are granted once. The local
+build is not notarized. A build that you make and run on the same Mac does not need notarization.
+
+To bring your setup across from Tinycast, export a backup in Tinycast's Settings and import it in
+Edcast. The two apps have separate bundle IDs, so neither one reads the other's data.

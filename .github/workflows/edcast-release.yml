@@ -1,0 +1,195 @@
+name: Edcast Release
+
+run-name: "Edcast ${{ inputs.version }} · ${{ inputs.channel }} #${{ github.run_number }}"
+
+# The fork's own release, beside upstream's untouched release.yml so syncing never conflicts. FORK.md
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel"
+        type: choice
+        options: [beta, stable]
+        default: stable
+      version:
+        description: "Base version, e.g. 0.2.0 (no channel suffix)"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  SIGNING_IDENTITY: "Developer ID Application: Edward Kranz (G7M3U84J7A)"
+  TEAM_ID: G7M3U84J7A
+
+jobs:
+  build:
+    if: github.repository == 'edkranz/edcast'
+    runs-on: xcode-27
+    concurrency: release-${{ inputs.channel }}-${{ inputs.version }}
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Check migrations
+        run: ./Scripts/check-migrations.sh
+
+      - name: Select Xcode 27
+        run: ./Scripts/select-xcode.sh
+
+      - name: Compute release metadata
+        id: meta
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          BASE_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$BASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a base version such as 0.2.0"
+            exit 1
+          fi
+          case "$CHANNEL" in
+            beta)   SUFFIX="-beta.${GITHUB_RUN_NUMBER}"; DISPLAY="Edcast Beta"; BUNDLE="au.kranz.edcast.beta"; PRERELEASE=true ;;
+            stable) SUFFIX="";                           DISPLAY="Edcast";      BUNDLE="au.kranz.edcast";      PRERELEASE=false ;;
+            *) echo "::error::Unknown release channel"; exit 1 ;;
+          esac
+          FULL="${BASE_VERSION}${SUFFIX}"
+          {
+            echo "full_version=${FULL}"
+            echo "display_name=${DISPLAY}"
+            echo "bundle_id=${BUNDLE}"
+            echo "dmg_file=Edcast-${FULL}.dmg"
+            # The in-app updater looks for this exact asset name (ReleaseFeed), so it keeps upstream's.
+            echo "zip_file=Tinycast-${FULL}.zip"
+            echo "prerelease=${PRERELEASE}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check for an existing tag or release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.meta.outputs.full_version }}
+        run: |
+          tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
+          if git show-ref --verify --quiet "refs/tags/$TAG" || grep -Fxq "$TAG" <<< "$tags"; then
+            echo "::error::$TAG already exists. Inspect its release and assets before retrying."
+            exit 1
+          fi
+
+      - name: Import signing certificate
+        env:
+          P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: ./Scripts/import-signing-identity.sh
+
+      # No iCloud: that needs this team's own CloudKit container and Developer ID profiles. FORK.md
+      - name: Build app
+        env:
+          VERSION: ${{ steps.meta.outputs.full_version }}
+          DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
+          BUNDLE_ID: ${{ steps.meta.outputs.bundle_id }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          xcodebuild -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$SIGNING_IDENTITY" DEVELOPMENT_TEAM="$TEAM_ID" \
+            OTHER_CODE_SIGN_FLAGS="--timestamp" \
+            PRODUCT_NAME="$DISPLAY_NAME" TINYCAST_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            build
+
+      - name: Check Apple silicon and macOS 26 support
+        env:
+          DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
+        run: |
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release/${DISPLAY_NAME}.app"
+          PLIST_MIN="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")"
+          if [ "$PLIST_MIN" != "26.0" ]; then
+            echo "::error::expected LSMinimumSystemVersion 26.0, got $PLIST_MIN"
+            exit 1
+          fi
+          for BIN in "$APP/Contents/MacOS/${DISPLAY_NAME}" \
+            "$APP/Contents/Helpers/ClipboardTextHelper" \
+            "$APP/Contents/Helpers/FileIndexHelper" \
+            "$APP/Contents/Helpers/Tinycast Dictation.app/Contents/MacOS/Tinycast Dictation"; do
+            SLICES="$(lipo -archs "$BIN")"
+            if [ "$SLICES" != "arm64" ]; then
+              echo "::error::${BIN##*/}: expected arm64 alone, got '$SLICES'"
+              exit 1
+            fi
+            MINOS="$(xcrun vtool -show-build-version "$BIN" | awk '/minos/{print $2}')"
+            if [ "$MINOS" != "26.0" ]; then
+              echo "::error::${BIN##*/}: expected a macOS 26.0 floor, got minos=$MINOS"
+              exit 1
+            fi
+          done
+
+      - name: Assert the signature is notarizable
+        env:
+          DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
+        run: ./Scripts/verify-signature.sh "$RUNNER_TEMP/DerivedData/Build/Products/Release/${DISPLAY_NAME}.app"
+
+      - name: Assert the last release can install this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          ./Scripts/check-update-path.sh "$RUNNER_TEMP/DerivedData/Build/Products/Release/${DISPLAY_NAME}.app" \
+            "$CHANNEL"
+
+      - name: Notarize DMG and ZIP
+        env:
+          DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
+          DMG_FILE: ${{ steps.meta.outputs.dmg_file }}
+          ZIP_FILE: ${{ steps.meta.outputs.zip_file }}
+          NOTARY_KEY_P8_BASE64: ${{ secrets.NOTARY_KEY_P8_BASE64 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          ./Scripts/package-release.sh "$RUNNER_TEMP/DerivedData/Build/Products/Release/${DISPLAY_NAME}.app" \
+            "dist/${DMG_FILE}" "dist/${ZIP_FILE}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Edcast-${{ steps.meta.outputs.full_version }}
+          path: dist/
+
+      - name: Compose release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CHANNEL: ${{ inputs.channel }}
+          TAG: v${{ steps.meta.outputs.full_version }}
+          SHA: ${{ github.sha }}
+          VERSION: ${{ steps.meta.outputs.full_version }}
+          DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
+          BUNDLE_ID: ${{ steps.meta.outputs.bundle_id }}
+        run: |
+          ./Scripts/release-notes.sh "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/changelog.md"
+          # Edcast has no Homebrew cask, so the install text is the DMG alone.
+          sed -i '' '/^Install via Homebrew/,$d' "$RUNNER_TEMP/notes.md"
+          printf 'Open the DMG below and drag %s to Applications.\n' "$DISPLAY_NAME" >> "$RUNNER_TEMP/notes.md"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.meta.outputs.full_version }}
+          DMG_FILE: ${{ steps.meta.outputs.dmg_file }}
+          ZIP_FILE: ${{ steps.meta.outputs.zip_file }}
+          TITLE: ${{ steps.meta.outputs.display_name }} ${{ steps.meta.outputs.full_version }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          if [ -n "$(git ls-remote --refs origin "refs/tags/$TAG")" ]; then
+            echo "::error::$TAG appeared during the build. Stopping before publication."
+            exit 1
+          fi
+          PRERELEASE_FLAG=()
+          if [ "$PRERELEASE" = "true" ]; then PRERELEASE_FLAG=(--prerelease); fi
+          gh release create "$TAG" --target "$GITHUB_SHA" \
+            "dist/$DMG_FILE" "dist/$ZIP_FILE" "dist/$ZIP_FILE.sig" \
+            --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md" "${PRERELEASE_FLAG[@]}"
