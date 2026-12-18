@@ -67,6 +67,12 @@ enum Paster {
     @MainActor
     static func pasteFile(_ url: URL, previousApp: NSRunningApplication?) {
         PasteboardFiles.write(url, to: .general)
+        pasteBoard(into: previousApp)
+    }
+
+    /// ⌘V into `previousApp` of whatever the caller has just written to the general pasteboard.
+    @MainActor
+    static func pasteBoard(into previousApp: NSRunningApplication?) {
         previousApp?.activate()
         DispatchQueue.main.asyncAfter(deadline: .now() + activationDelay) {
             postCommandV()

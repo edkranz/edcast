@@ -196,6 +196,8 @@ final class LauncherCoordinator {
             windowSwitchCoordinator.show(backwards: true)
         case .openCamera:
             Task { await core.cameraCoordinator.show() }
+        case .searchScreenshots:
+            core.screenshotCoordinator.show()
         case .define:
             core.dictionaryCoordinator.show()
         case .openInBrowser, .runShellCommand:

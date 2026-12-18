@@ -130,6 +130,8 @@ struct RootPaletteView: View {
         case .camera:
             return CameraScreen(
                 coordinator: core.cameraCoordinator, core: core, vm: vm, openActions: openActions)
+        case .screenshots:
+            return ScreenshotScreen(coordinator: core.screenshotCoordinator, vm: vm, openActions: openActions)
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,
@@ -217,6 +219,17 @@ struct RootPaletteView: View {
             })
     }
 
+    private var screenshotFilterContent: PopoverMenuContent {
+        PopoverMenuContent(
+            items: ScreenshotFilter.allCases.enumerated().map { index, filter in
+                PopoverMenuItem(
+                    title: filter.title, systemImage: filter.systemImage, startsSection: index == 1
+                ) {
+                    vm.screenshotFilter = filter
+                }
+            })
+    }
+
     private var cameraResolutionContent: PopoverMenuContent {
         PopoverMenuContent(
             items: CameraScreen.resolutionItems(
@@ -294,6 +307,8 @@ struct RootPaletteView: View {
             return headerMenu(dictionaryScopeContent, width: metrics.size.fileSearchFilterMenuWidth)
         case .cameraResolution:
             return headerMenu(cameraResolutionContent, width: metrics.size.fileSearchFilterMenuWidth)
+        case .screenshotFilter:
+            return headerMenu(screenshotFilterContent, width: metrics.size.fileSearchFilterMenuWidth)
         case .aiModel:
             return headerMenu(
                 AIModelMenu.models(coordinator: core.aiChatCoordinator, chat: quickAI),
@@ -465,6 +480,7 @@ struct RootPaletteView: View {
             .modifier(ExtensionSelectionForwarder(screen: extensionScreen, selection: vm.selection))
             // A narrower list means the old index points at a different row, or at none.
             .onChange(of: vm.clipboardFilter) { land(restoringSelection: true) }
+            .onChange(of: vm.screenshotFilter) { land(restoringSelection: true) }
             // The filter is part of the query, so narrowing re-runs it rather than thinning rows.
             .onChange(of: vm.fileSearchFilter) {
                 land()
@@ -474,6 +490,7 @@ struct RootPaletteView: View {
                 vm.clipboardFilter = .all
                 vm.fileSearchFilter = .all
                 vm.emojiCategoryFilter = .all
+                vm.screenshotFilter = .all
                 vm.emojiGridColumnsOverride = nil
                 if menuOpen { closeMenus() }
                 land(restoringSelection: true)
@@ -494,6 +511,7 @@ struct RootPaletteView: View {
                     dictionary.reset()
                 }
                 core.cameraCoordinator.screenDidChange(to: vm.mode)
+                core.screenshotCoordinator.screenDidChange(to: vm.mode)
                 if vm.mode != .menuSearch { menuSearch.reset() }
                 if vm.mode != .switchWindows { windowSwitch.reset() }
                 if vm.mode != .meetingDetails { calendarStore.clearDetails() }
@@ -869,6 +887,14 @@ struct RootPaletteView: View {
                     help: String(localized: "Resolution  ⌘P"),
                     action: toggleCameraResolution)
             }
+            if !isCollapsed, vm.mode == .screenshots {
+                headerGutter(width: metrics.spacing.md)
+                HeaderMenuButton(
+                    title: vm.screenshotFilter.title, systemImage: vm.screenshotFilter.systemImage,
+                    isOpen: openMenu == .screenshotFilter,
+                    help: String(localized: "Filter by type  ⌘P"),
+                    action: toggleScreenshotFilter)
+            }
             if !isCollapsed, vm.mode == .ai {
                 headerGutter(width: metrics.spacing.md)
                 AIModelButton(
@@ -1152,6 +1178,7 @@ struct RootPaletteView: View {
         case .emojiCategory: toggleEmojiCategory()
         case .dictionaryScope: toggleDictionaryScope()
         case .cameraResolution: toggleCameraResolution()
+        case .screenshotFilter: toggleScreenshotFilter()
         case .aiModel: toggleAIModel()
         case .ignored: return false
         }
@@ -1188,6 +1215,15 @@ struct RootPaletteView: View {
         // Automatic leads the list, ahead of every size the camera has.
         let active = chosen.flatMap(camera.resolutions.firstIndex).map { $0 + 1 } ?? 0
         open(.cameraResolution, highlighting: active)
+    }
+
+    private func toggleScreenshotFilter() {
+        if openMenu == .screenshotFilter {
+            closeMenus()
+            return
+        }
+        let active = ScreenshotFilter.allCases.firstIndex(of: vm.screenshotFilter) ?? 0
+        open(.screenshotFilter, highlighting: active)
     }
 
     private func toggleExtensionSearchAccessory() {
@@ -1415,7 +1451,8 @@ struct RootPaletteView: View {
         case .actions: .bottomTrailing
         case .argumentOptions: .belowHeaderTrailing
         case .inputOptions(let corner): corner
-        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .cameraResolution, .aiModel,
+        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .cameraResolution,
+            .screenshotFilter, .aiModel,
             .aiReasoning,
             .aiAttachments, .extensionAccessory:
             .belowHeaderTrailing
@@ -1652,6 +1689,7 @@ private enum OpenMenu: Equatable {
     case emojiCategory
     case dictionaryScope
     case cameraResolution
+    case screenshotFilter
     case aiModel
     case aiReasoning
     case aiAttachments

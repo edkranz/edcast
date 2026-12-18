@@ -26,6 +26,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case snippetEditor
     case dictionary
     case camera
+    case screenshots
     case extensionCommand
 
     var id: String { rawValue }
@@ -57,6 +58,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .snippets, .snippetEditor: return "curlybraces"
         case .dictionary: return "book.closed"
         case .camera: return "camera"
+        case .screenshots: return "camera.viewfinder"
         case .extensionCommand: return "puzzlepiece.extension"
         }
     }
@@ -86,6 +88,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .snippetEditor: return String(localized: "Snippet editor")
         case .dictionary: return String(localized: "Look up a word…")
         case .camera: return String(localized: "Search cameras…")
+        case .screenshots: return String(localized: "Search screenshots…")
         // Replaced by the command's own `searchBarPlaceholder` whenever it declares one.
         case .extensionCommand: return String(localized: "Search…")
         }
