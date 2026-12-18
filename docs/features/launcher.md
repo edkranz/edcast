@@ -759,13 +759,19 @@ favorites and keeps its selection when one is toggled.
 so the same positions work on QWERTY and AZERTY. The same slots address pinned Clipboard entries in
 that screen; the eleventh favorite is still listed and reorderable, and simply has no slot.
 
+**Typed, the slots move to the results.** In Edcast, once the query is not empty the first ten
+selectable rows after any lead card carry ⌘1…⌘0 in the order they are drawn: results, then files,
+then fallbacks. `LauncherScreen.slotCount` and `LauncherList.resultSlots` count the same flat rows, so
+the digit a row shows is the chord that opens it. An empty query keeps the favorites-only rule below.
+
 Both palette sizes serve the chords from the same prefix, because `paletteIsCollapsed` already
 requires an empty query: **compact implies empty implies `pinnedFavorites` is the visible section**. That
 is why `LauncherScreen.pinnedFavorites` feeds the chords and the numbered rows alike, rather than
 the compact bar re-deriving an empty-query order of its own. The compact bar draws no favorites, yet
 every slot still launches one.
 
-Holding ⌘ swaps each numbered row's kind label for its chord. `PalettePanel` publishes the modifier
+Every numbered row also shows its chord as a faint `⌘1` after its trailing label, so the chord is
+learnt without holding anything. Holding ⌘ swaps the label and hint for the chord's key caps. `PalettePanel` publishes the modifier
 into `PaletteState.commandHeld` from `.flagsChanged` and clears it in `resignKey`, not in `prepare`,
 which a re-show that preserves state skips entirely. The flag flips **400 ms after** the press, not
 on it: every ⌘ chord in the palette starts as a ⌘ press, so revealing on the down edge flashed the

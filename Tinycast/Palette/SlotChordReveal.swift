@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A row's trailing label, traded for its ⌘-digit chord while ⌘ is held.
+/// A row's trailing label and a faint ⌘-digit hint, traded for key caps while ⌘ is held.
 struct SlotChordReveal<Label: View>: View {
     let slot: Character?
     @ViewBuilder let label: Label
@@ -19,7 +19,18 @@ struct SlotChordReveal<Label: View>: View {
                 }
                 .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
             } else {
-                label.transition(.opacity)
+                HStack(spacing: metrics.spacing.md) {
+                    label
+                    // Always there and barely visible, so the chord is learnt without holding ⌘.
+                    if let slot {
+                        Text(verbatim: "⌘\(slot)")
+                            .font(metrics.typography.rowTrailing)
+                            .foregroundStyle(Theme.Colors.textTertiary)
+                            .opacity(0.7)
+                            .monospacedDigit()
+                    }
+                }
+                .transition(.opacity)
             }
         }
         // Only the reveal animates: a release or a chord clears the chords at once.

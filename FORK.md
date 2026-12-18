@@ -37,6 +37,7 @@ are not changed.
 | ---------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------- |
 | `>` opens a command in a terminal you choose         | `CustomCommands/Model/ShellTerminal.swift`, `FallbackCoordinator.swift` | [launcher.md](docs/features/launcher.md) |
 | Open Camera as a palette screen, with resolutions    | `Features/Camera/`                                            | [camera.md](docs/features/camera.md)     |
+| ⌘1…⌘0 open typed results, with a faint hint per row  | `LauncherScreen.swift`, `LauncherList.swift`, `Palette/SlotChordReveal.swift` | [launcher.md](docs/features/launcher.md) |
 | Search Screenshots, a grid of the screenshot folder  | `Features/Screenshots/`                                       | [screenshots.md](docs/features/screenshots.md) |
 | Launcher animations, their speed, opening position   | `Palette/PaletteAnimation.swift`, `PaletteWarp.swift`, `PaletteTransition.swift`, `PaletteOpeningPosition.swift` | [palette.md](docs/features/palette.md) |
 | Corner rounding                                      | `Palette/PaletteCornerRadius.swift`, `DesignSystem/PillShape.swift` | [ui.md](docs/ui.md)                |

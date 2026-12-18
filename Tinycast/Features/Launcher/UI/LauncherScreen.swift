@@ -335,7 +335,7 @@ struct LauncherScreen: PaletteScreen {
         case .edit: return editItem(at: selection)
         case .copyPath: return copyQuicklink(at: selection)
         case .copyFile: return copyDeepLink(at: selection)
-        case .favoriteSlot(let index): return launchFavorite(at: index)
+        case .favoriteSlot(let index): return launchSlot(at: index)
         case .copyCalculation: return copyCalculation(at: selection)
         case .openInApp, .showDetails:
             guard let meeting = meeting(at: selection) else { return false }
@@ -415,6 +415,19 @@ struct LauncherScreen: PaletteScreen {
     }
 
     /// ⌘1–⌘9/⌘0 — launch a favorite by position, in either palette size.
+    private var slotCount: Int {
+        FavoriteSlots.reachable(
+            favorites: pinnedFavorites.count, results: rows.count - (leadCard == nil ? 0 : 1),
+            queryIsEmpty: pinsFavorites)
+    }
+
+    /// ⌘1…⌘0, the row the list numbers with that digit.
+    private func launchSlot(at index: Int) -> Bool {
+        guard index < slotCount else { return false }
+        activate(at: index + (leadCard == nil ? 0 : 1))
+        return true
+    }
+
     private func launchFavorite(at index: Int) -> Bool {
         guard pinnedFavorites.indices.contains(index) else { return false }
         activate(at: index + (leadCard == nil ? 0 : 1))
@@ -519,6 +532,7 @@ struct LauncherScreen: PaletteScreen {
             results: results,
             selectedRowID: row(at: selection)?.id,
             favorites: pinnedFavorites,
+            numbersResults: !pinsFavorites,
             meetingCount: meetingCount,
             suggestionCount: suggestionCount,
             matchCount: matchCount,

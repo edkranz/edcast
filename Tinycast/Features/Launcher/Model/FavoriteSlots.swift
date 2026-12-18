@@ -15,6 +15,11 @@ enum FavoriteSlots {
         numberRowKeyCodes.firstIndex(of: keyCode)
     }
 
+    /// Favorites own the slots on an empty query, which the compact bar relies on; typed, the results.
+    static func reachable(favorites: Int, results: Int, queryIsEmpty: Bool) -> Int {
+        min(queryIsEmpty ? favorites : results, digits.count)
+    }
+
     static func digit(at index: Int) -> Character? {
         digits.indices.contains(index) ? digits[index] : nil
     }

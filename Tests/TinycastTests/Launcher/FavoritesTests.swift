@@ -21,6 +21,16 @@ struct FavoritesTests {
         #expect(FavoriteSlots.index(forKeyCode: keyCode) == index)
     }
 
+    @Test func anEmptyQueryNumbersOnlyTheFavorites() {
+        #expect(FavoriteSlots.reachable(favorites: 3, results: 12, queryIsEmpty: true) == 3)
+        #expect(FavoriteSlots.reachable(favorites: 0, results: 12, queryIsEmpty: true) == 0)
+    }
+
+    @Test func aTypedQueryNumbersTheFirstTenResults() {
+        #expect(FavoriteSlots.reachable(favorites: 3, results: 4, queryIsEmpty: false) == 4)
+        #expect(FavoriteSlots.reachable(favorites: 0, results: 25, queryIsEmpty: false) == 10)
+    }
+
     @Test func unknownKeyHasNoSlot() {
         #expect(FavoriteSlots.index(forKeyCode: 0) == nil)
     }

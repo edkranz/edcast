@@ -7,6 +7,8 @@ struct LauncherList: View {
     /// The flat row id the screen has selected, not an entry id: a fallback can repeat a result.
     let selectedRowID: String?
     let favorites: [FavoritesStore.Item]
+    /// True once something is typed: the first ten results carry ⌘1…⌘0 instead of the favorites.
+    let numbersResults: Bool
     let meetingCount: Int
     let suggestionCount: Int
     let matchCount: Int
@@ -153,8 +155,24 @@ struct LauncherList: View {
         return rows + fileRows + fallbackRows
     }
 
+    /// The digit each result row shows, in the flat order ⌘1…⌘0 resolve against.
+    private func resultSlots(_ rows: [Row]) -> [String: Character] {
+        guard numbersResults else { return [:] }
+        var slots: [String: Character] = [:]
+        for row in rows {
+            switch row {
+            case .header, .fallbackHeader, .card: continue
+            case .app, .favorite, .file, .fallback:
+                guard let digit = FavoriteSlots.digit(at: slots.count) else { return slots }
+                slots[row.id] = digit
+            }
+        }
+        return slots
+    }
+
     var body: some View {
         let rows = rows
+        let slots = resultSlots(rows)
         return Group {
             if results.isEmpty && favorites.isEmpty && card == nil && files == nil && fallbacks == nil {
                 EmptyResults(text: String(localized: "No apps found"))
@@ -183,7 +201,7 @@ struct LauncherList: View {
                                         app: app,
                                         selected: app.id == selectedRowID,
                                         running: runningApps.isRunning(app),
-                                        slot: nil
+                                        slot: slots[row.id]
                                     )
                                     .contentShape(Rectangle())
                                     .onRowTap(drag: drag(for: app)) { onActivate(app) }
@@ -198,7 +216,7 @@ struct LauncherList: View {
                                 case .file(let result, let index):
                                     FileSearchRow(
                                         result: result, selected: row.id == selectedRowID,
-                                        showsLocation: true
+                                        showsLocation: true, slot: slots[row.id]
                                     )
                                     .contentShape(Rectangle())
                                     .onRowTap(drag: result.rowDrag(dropped: onDropped)) {
@@ -209,7 +227,7 @@ struct LauncherList: View {
                                 case .fallback(let app, let index):
                                     AppRow(
                                         app: app, selected: row.id == selectedRowID, running: false,
-                                        slot: nil
+                                        slot: slots[row.id]
                                     )
                                     .contentShape(Rectangle())
                                     .onTapGesture { fallbacks?.onActivate(index) }

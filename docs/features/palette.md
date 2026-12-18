@@ -631,8 +631,8 @@ handled in `PalettePanel.sendEvent` before `super` hands the event to the respon
 - **A bare backspace**: the field editor consumes it as an edit (`onBareBackspace`).
 - **Chords with no main menu item**: ⌘w, which an app with a menu bar would never see here.
 - **The physical number-row slots.** `FavoriteSlots` matches ⌘1…⌘0 by key code before fixed command
-  chords, then publishes the resolved position to the active screen. Only the launcher and clipboard
-  screens intercept these slots; other screens keep their own ⌘-number shortcuts. The compact bar
+  chords, then publishes the resolved position to the active screen (favorites, or the typed
+  results in the launcher). Only the launcher and clipboard screens intercept these slots; other screens keep their own ⌘-number shortcuts. The compact bar
   shows no favorites, but its slots still launch them.
 - **Chords AppKit has already bound to a selector.** `⌘.` is the one that bites: AppKit binds it to
   `cancelOperation:` alongside Escape, so `interpretKeyEvents` hands it to the field editor and
