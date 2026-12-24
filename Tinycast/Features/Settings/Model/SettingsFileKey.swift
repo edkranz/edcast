@@ -5,6 +5,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     // Spelled out, so renaming a case can never rename a key in someone's file.
     case launcherShortcut = "general.launcherShortcut"
     case showInMenuBar = "general.showInMenuBar"
+    case timersShowInMenuBar = "general.showTimersInMenuBar"
     case automaticallyCheckForUpdates = "general.automaticallyCheckForUpdates"
     case popToRootTimeout = "general.popToRootSeconds"
     case escapeKeyBehavior = "general.escapeKeyBehavior"
@@ -118,6 +119,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case emojiSkinTone = "emoji.skinTone"
     case emojiGridColumns = "emoji.gridColumns"
     case emojiCommands = "emoji.commands"
+    case homeAssistantCommands = "homeAssistant.commands"
     case calendarShowInLauncher = "calendar.showInLauncher"
     case calendarLauncherLimit = "calendar.launcherLimit"
     case calendarSpan = "calendar.span"

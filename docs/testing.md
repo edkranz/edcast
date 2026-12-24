@@ -918,6 +918,10 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 
 - A confirmation-gated action (Restart, Quit All) confirms, showing the subject's own glyph
 - Quit All Apps Except Frontmost names the app it keeps, from the launcher and from a global hotkey
+- Type `5 min timer`, `alarm 7am` and `stopwatch` in the launcher: each shows its card, and ↵ starts it.
+  The countdown appears in the menu bar and leaves with the last one; the alert rings until answered
+- Home Assistant: Settings refuses a wrong token and saves a right one; ↵ opens a room and switches a
+  device, ← and → dim it, and a lock or garage door asks before it opens
 - Quit Multiple Applications: ↵ ticks, ⌘K opens on Quit Selected, and a row leaves when its app does
 - Restart and Shut Down follow "Reopen windows when logging back in": after logging back in,
   apps and windows reopen with it on and stay closed with it off. Check both actions and settings

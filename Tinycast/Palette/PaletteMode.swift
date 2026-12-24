@@ -28,6 +28,10 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case camera
     case screenshots
     case quitApps
+    case timers
+    case home
+    /// One room's devices, pushed from the rooms.
+    case homeRoom
     case extensionCommand
 
     var id: String { rawValue }
@@ -61,6 +65,8 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .camera: return "camera"
         case .screenshots: return "camera.viewfinder"
         case .quitApps: return "checklist"
+        case .timers: return "timer"
+        case .home, .homeRoom: return "house"
         case .extensionCommand: return "puzzlepiece.extension"
         }
     }
@@ -92,6 +98,9 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .camera: return String(localized: "Camera")
         case .screenshots: return String(localized: "Search screenshots…")
         case .quitApps: return String(localized: "Search running applications…")
+        case .timers: return String(localized: "5 min tea, 7am, stopwatch…")
+        case .home: return String(localized: "Search rooms and devices…")
+        case .homeRoom: return String(localized: "Search this room…")
         // Replaced by the command's own `searchBarPlaceholder` whenever it declares one.
         case .extensionCommand: return String(localized: "Search…")
         }

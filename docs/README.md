@@ -33,6 +33,8 @@ open with an `## Invariants` section; read it before changing anything in that a
 [emoji](features/emoji.md) ·
 [screenshots](features/screenshots.md) ·
 [quit apps](features/quit-apps.md) ·
+[timers](features/timers.md) ·
+[Home Assistant](features/home-assistant.md) ·
 [dictionary](features/dictionary.md) ·
 [file search](features/file-search.md) ·
 [menu search](features/menu-search.md) ·

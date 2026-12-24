@@ -616,6 +616,10 @@ final class AppSettings {
         didSet { defaults.set(cameraOutputMirrored, forKey: Key.cameraOutputMirrored.rawValue) }
     }
 
+    var timersShowInMenuBar: Bool {
+        didSet { defaults.set(timersShowInMenuBar, forKey: Key.timersShowInMenuBar.rawValue) }
+    }
+
     /// Nil opens meeting links in the default browser.
     var meetingBrowserBundleID: String? {
         didSet {
@@ -882,6 +886,7 @@ final class AppSettings {
         case .cameraResolution: adopt(\.cameraResolution, from: stored)
         case .cameraMirrored: adopt(\.cameraMirrored, from: stored)
         case .cameraOutputMirrored: adopt(\.cameraOutputMirrored, from: stored)
+        case .timersShowInMenuBar: adopt(\.timersShowInMenuBar, from: stored)
         case .meetingBrowser: adopt(\.meetingBrowserBundleID, from: stored)
         case .menuBarEvents: adopt(\.menuBarEvents, from: stored)
         case .calendarMenuBarDisplay: adopt(\.calendarMenuBarDisplay, from: stored)
@@ -1141,6 +1146,9 @@ final class AppSettings {
             defaults.object(forKey: Key.cameraMirrored.rawValue) == nil
             || defaults.bool(forKey: Key.cameraMirrored.rawValue)
         cameraOutputMirrored = defaults.bool(forKey: Key.cameraOutputMirrored.rawValue)
+        timersShowInMenuBar =
+            defaults.object(forKey: Key.timersShowInMenuBar.rawValue) == nil
+            || defaults.bool(forKey: Key.timersShowInMenuBar.rawValue)
         meetingBrowserBundleID = defaults.string(forKey: Key.meetingBrowser.rawValue)
         // Both default to their zero case, so an unset key needs no presence check.
         menuBarEvents =

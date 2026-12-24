@@ -108,7 +108,7 @@ enum SettingsSearchCatalog {
     static let entries: [SettingsSearchEntry] =
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
         + appleShortcuts + fallbacks + clipboard + snippets + fileSearch + windowManagement
-        + navigation + notes + calendar + emoji + ai + quickActions + dictation + extensions + permissions
+        + navigation + notes + calendar + emoji + homeAssistant + ai + quickActions + dictation + extensions + permissions
         + backup + about
 
     private static let general: [SettingsSearchEntry] = [
@@ -584,6 +584,21 @@ enum SettingsSearchCatalog {
         .init(
             .emojiAppearance, "Column Count",
             keywords: ["columns", "density", "zoom", "six", "eight", "ten"])
+    ]
+
+    private static let homeAssistant: [SettingsSearchEntry] = [
+        .init(
+            pane: .homeAssistant,
+            keywords: ["smart home", "lights", "rooms", "devices", "hass", "automation"]),
+        .init(
+            .homeAssistantConnection, "Address",
+            keywords: ["url", "server", "host", "homeassistant.local"]),
+        .init(
+            .homeAssistantConnection, "Access Token",
+            keywords: ["long-lived", "password", "sign in", "connect"]),
+        .init(
+            group: .homeAssistantCommands, "Home Assistant commands",
+            keywords: ["shortcut", "hotkey", "launcher"])
     ]
 
     private static let calendar: [SettingsSearchEntry] = [

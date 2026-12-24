@@ -274,6 +274,9 @@ enum Theme {
         /// The confirmation HUD's width ceiling, and its distance above the screen bottom.
         static let hudMaxWidth: CGFloat = 420
         static let hudEdgeOffset: CGFloat = 48
+        static let timerAlertWidth: CGFloat = 420
+        /// A share of the screen, high enough to be noticed and clear of the menu bar.
+        static let timerAlertHeight: CGFloat = 0.78
         /// Questions and notices stay compact; controls keep the room their native widgets need.
         static let dialogCompactWidth: CGFloat = 290
         /// Tinycast's own control dialog: fixed width, height measured from its SwiftUI content.

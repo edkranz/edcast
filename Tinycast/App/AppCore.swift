@@ -46,6 +46,8 @@ final class AppCore {
     let aliases = AliasStore()
     let fallbacks = FallbackStore()
     let calcHistory = CalculatorHistoryStore()
+    let timers = TimerStore(
+        fileURL: AppPaths.applicationSupport().appendingPathComponent("timers.json"))
     let currencyRates = CurrencyRateStore()
     let regionNumberFormat = RegionNumberFormatMonitor()
     let calendarStore = CalendarStore()
@@ -265,6 +267,11 @@ final class AppCore {
         paletteCoordinator: paletteCoordinator, windowController: windowController, core: self)
     @ObservationIgnored private(set) lazy var quitAppsCoordinator = QuitAppsCoordinator(
         paletteCoordinator: paletteCoordinator)
+    @ObservationIgnored private(set) lazy var timerCoordinator = TimerCoordinator(
+        store: timers, settings: settings, paletteCoordinator: paletteCoordinator, core: self)
+    @ObservationIgnored private(set) lazy var homeCoordinator = HomeCoordinator(
+        store: HomeStore(loadCredentials: { HomeCredentialStore().load() }), palette: palette,
+        paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var dictionaryCoordinator = DictionaryCoordinator(
         paletteCoordinator: paletteCoordinator)
     @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
@@ -400,9 +407,12 @@ final class AppCore {
                 case .camera: self?.cameraCoordinator.open()
                 case .screenshots: self?.screenshotCoordinator.load()
                 case .quitApps: self?.quitAppsCoordinator.open()
+                case .timers: self?.timerCoordinator.screenDidOpen()
+                case .home, .homeRoom: self?.homeCoordinator.screenDidOpen()
                 default: break
                 }
             }
+            timerCoordinator.start()
             updateCoordinator.applyEnabled()
             calendarCoordinator.applyEnabled()
             Task { await emojiIndex.load(languages: SystemLanguages.preferred) }

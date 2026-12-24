@@ -42,7 +42,7 @@ enum SyncSettingScope {
             .builtInCommands, .quicklinkCommands, .aiCommands, .quickActionCommands,
             .dictationShortcut, .fileSearchCommands, .notesCommands, .snippetsCommands,
             .navigationCommands, .windowShortcuts, .windowAliases, .windowManagementCommands,
-            .clipboardCommands, .emojiCommands, .calendarCommands:
+            .clipboardCommands, .emojiCommands, .homeAssistantCommands, .calendarCommands:
             .hotkeysAndAliases
         case .automaticallyCheckForUpdates, .popToRootTimeout, .escapeKeyBehavior,
             .autoSwitchInputSource, .supportReminders, .openOnCursorScreen, .paletteDraggable,
@@ -62,7 +62,8 @@ enum SyncSettingScope {
             .joinWindowMinutes, .autoJoinConfirms, .autoJoinNamedProvidersOnly, .meetingBrowser,
             .calendarMenuBarDisplay, .menuBarEvents, .menuBarLinkedEventsOnly,
             .calendarMenuBarHidesWhenEmpty, .hideCurrentEvent, .extensionsShowInLauncher,
-            .paletteOpeningPosition, .cameraResolution, .cameraMirrored, .cameraOutputMirrored:
+            .paletteOpeningPosition, .cameraResolution, .cameraMirrored, .cameraOutputMirrored,
+            .timersShowInMenuBar:
             .otherSettings
         }
     }

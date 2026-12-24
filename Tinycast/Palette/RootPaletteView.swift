@@ -133,6 +133,10 @@ struct RootPaletteView: View {
             return ScreenshotScreen(coordinator: core.screenshotCoordinator, vm: vm, openActions: openActions)
         case .quitApps:
             return QuitAppsScreen(coordinator: core.quitAppsCoordinator, vm: vm, openActions: openActions)
+        case .timers:
+            return TimersScreen(coordinator: core.timerCoordinator, vm: vm, openActions: openActions)
+        case .home, .homeRoom:
+            return HomeScreen(coordinator: core.homeCoordinator, vm: vm, openActions: openActions)
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,
@@ -506,6 +510,8 @@ struct RootPaletteView: View {
                 core.cameraCoordinator.screenDidChange(to: vm.mode)
                 core.screenshotCoordinator.screenDidChange(to: vm.mode)
                 core.quitAppsCoordinator.screenDidChange(to: vm.mode)
+                core.timerCoordinator.screenDidChange(to: vm.mode)
+                core.homeCoordinator.screenDidChange(to: vm.mode)
                 if vm.mode != .menuSearch { menuSearch.reset() }
                 if vm.mode != .switchWindows { windowSwitch.reset() }
                 if vm.mode != .meetingDetails { calendarStore.clearDetails() }

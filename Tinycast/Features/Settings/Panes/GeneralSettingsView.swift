@@ -33,6 +33,10 @@ struct GeneralSettingsView: View {
                     SettingsRowTitle(.generalGeneral, "Show in menu bar")
                     Text("Shortcuts still work when the menu bar icon is hidden.")
                 }
+                Toggle(isOn: $settings.timersShowInMenuBar) {
+                    SettingsRowTitle(.generalGeneral, "Show running timers in menu bar")
+                    Text("The countdown appears only while a timer, stopwatch or alarm is set.")
+                }
                 Toggle(isOn: $settings.automaticallyCheckForUpdates) {
                     SettingsRowTitle(.generalGeneral, "Automatically check for updates")
                     Text("You can still check for updates manually.")

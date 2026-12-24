@@ -13,6 +13,7 @@ struct KeychainSecretStore: Sendable {
     static let aiAPIKeys = KeychainSecretStore(scope: "ai-api-keys")
     static let aiRequestHeaders = KeychainSecretStore(scope: "ai-request-headers")
     static let mcpSecrets = KeychainSecretStore(scope: "mcp-secrets")
+    static let homeAssistant = KeychainSecretStore(scope: "home-assistant")
     static let installedAIEnvironment = KeychainSecretStore(scope: "installed-ai-environment")
 
     init(scope: String, bundleIdentifier: String? = Bundle.main.bundleIdentifier) {

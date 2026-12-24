@@ -19,6 +19,9 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case openCamera = "command:open-camera"
     case searchScreenshots = "command:search-screenshots"
     case quitApps = "command:quit-multiple-applications"
+    case timers = "command:timers"
+    case startStopwatch = "command:start-stopwatch"
+    case homeAssistant = "command:home-assistant"
     case openInBrowser = "command:open-in-browser"
     case runShellCommand = "command:run-shell-command"
     case createCustomCommand = "command:create-custom-command"
@@ -98,6 +101,9 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .openCamera: return "Open Camera"
         case .searchScreenshots: return "Search Screenshots"
         case .quitApps: return "Quit Multiple Applications"
+        case .timers: return "Timers & Alarms"
+        case .startStopwatch: return "Start Stopwatch"
+        case .homeAssistant: return "Home Assistant"
         case .openInBrowser: return "Open in Browser"
         case .runShellCommand: return "Run Shell Command"
         case .createCustomCommand: return "Create Custom Command"
@@ -152,6 +158,9 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .openCamera: return "camera.fill"
         case .searchScreenshots: return "camera.viewfinder"
         case .quitApps: return "checklist"
+        case .timers: return "timer"
+        case .startStopwatch: return "stopwatch.fill"
+        case .homeAssistant: return "house.fill"
         case .openInBrowser: return "globe"
         case .runShellCommand, .createCustomCommand, .searchCustomCommands: return "terminal.fill"
         case .define: return "book.closed.fill"
@@ -192,7 +201,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
             return .indigo
         case .calculatorHistory, .checkForUpdates: return .green
-        case .searchEmoji, .searchScreenshots: return .orange
+        case .searchEmoji, .searchScreenshots, .timers, .startStopwatch: return .orange
         case .searchFiles, .openInBrowser, .createQuicklink, .searchQuicklinks, .importQuicklinks,
             .exportQuicklinks:
             return .blue
@@ -208,7 +217,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .createWindowLayout, .captureWindowLayout, .switchRoom, .createRoom,
             .switchToPreviousRoom, .tidyCurrentRoom:
             return .mint
-        case .exportSettings, .importSettings, .importFromRaycast: return .cyan
+        case .exportSettings, .importSettings, .importFromRaycast, .homeAssistant: return .cyan
         case .support: return .pink
         }
     }

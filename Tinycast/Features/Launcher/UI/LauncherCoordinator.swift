@@ -200,6 +200,12 @@ final class LauncherCoordinator {
             core.screenshotCoordinator.show()
         case .quitApps:
             core.quitAppsCoordinator.show()
+        case .timers:
+            core.timerCoordinator.show()
+        case .startStopwatch:
+            core.timerCoordinator.startStopwatch()
+        case .homeAssistant:
+            core.homeCoordinator.show()
         case .define:
             core.dictionaryCoordinator.show()
         case .openInBrowser, .runShellCommand:

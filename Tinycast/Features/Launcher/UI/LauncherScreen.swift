@@ -20,6 +20,7 @@ struct LauncherScreen: PaletteScreen {
     private let results: [AppEntry]
     private let calc: CalcResult?
     private let color: ColorValue?
+    private let timer: TimerRequest?
     /// Only the empty query pins favorites — a category shows its sections without one of its own.
     private let pinsFavorites: Bool
     private let pinnedFavorites: [FavoritesStore.Item]
@@ -71,11 +72,12 @@ struct LauncherScreen: PaletteScreen {
             matchCount += 1
         }
         // No card over a pinned row: its fields hang off the selection, which must start on it.
+        let timer = pinned == nil && !typesShell ? core.timerCoordinator.request(in: vm.query) : nil
         let calc =
-            pinned == nil && !typesShell
+            pinned == nil && !typesShell && timer == nil
             ? CalcMemo.evaluate(vm.query, rates: currencyRates.rates, format: core.calcNumberFormat) : nil
         // After the calculator: `#FF5733` is never arithmetic, so the two can't both answer.
-        let color = calc == nil && pinned == nil && !typesShell ? ColorValue.parse(vm.query) : nil
+        let color = calc == nil && timer == nil && pinned == nil && !typesShell ? ColorValue.parse(vm.query) : nil
         let files = pinned == nil && !typesShell ? core.fileSearchCoordinator.launcherFiles(for: vm.query) : []
         let fallbacks = core.fallbackCoordinator.entries(for: vm.query)
         let pinsFavorites = vm.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -91,6 +93,7 @@ struct LauncherScreen: PaletteScreen {
         self.meeting = meeting
         self.results = results
         self.calc = calc
+        self.timer = timer
         self.files = files
         self.fallbacks = fallbacks
         self.color = color
@@ -99,7 +102,9 @@ struct LauncherScreen: PaletteScreen {
         self.meetingCount = pinsFavorites ? ordered.meetingCount : 0
         self.suggestionCount = pinsFavorites ? ordered.suggestionCount : 0
         self.matchCount = matchCount
-        if let calc {
+        if let timer {
+            self.rows = [.timer(timer)] + entries
+        } else if let calc {
             self.rows = [.calc(calc)] + entries
         } else if let color {
             self.rows = [.color(color)] + entries
@@ -115,6 +120,7 @@ struct LauncherScreen: PaletteScreen {
         case calc(CalcResult)
         case meeting(MeetingEvent)
         case color(ColorValue)
+        case timer(TimerRequest)
         case entry(AppEntry)
         /// Prefixed, because an application's entry id is the same bundle path a file hit carries.
         case file(FileSearchResult)
@@ -142,6 +148,7 @@ struct LauncherScreen: PaletteScreen {
             case .calc: return "calc-card"
             case .meeting: return "meeting-card"
             case .color: return "color-card"
+            case .timer: return "timer-card"
             case .entry(let app): return app.id
             case .file(let result): return "file-" + result.id
             case .fallback(let fallback, _): return "fallback-" + fallback.id
@@ -159,6 +166,7 @@ struct LauncherScreen: PaletteScreen {
         switch row(at: clampedSelection) {
         case .calc: return String(localized: "Copy Answer")
         case .color: return String(localized: "Copy Color")
+        case .timer(let request): return request.actionTitle
         case .meeting(let meeting):
             return meeting.link == nil
                 ? String(localized: "Open in Calendar") : String(localized: "Join Meeting")
@@ -223,7 +231,7 @@ struct LauncherScreen: PaletteScreen {
 
     private func isCardSelected(_ selection: Int) -> Bool {
         switch row(at: selection) {
-        case .calc, .meeting, .color: return true
+        case .calc, .meeting, .color, .timer: return true
         case .entry, .file, .fallback, nil: return false
         }
     }
@@ -231,6 +239,7 @@ struct LauncherScreen: PaletteScreen {
     private var leadCard: LauncherList.LeadCard? {
         if let calc { return .calc(calc) }
         if let color { return .color(color) }
+        if let timer { return .timer(timer) }
         return meeting.map { .meeting($0, now: now) }
     }
 
@@ -246,6 +255,8 @@ struct LauncherScreen: PaletteScreen {
             return result.isActionable ? CalcActionsMenu.content(result: result, core: core) : nil
         case .color(let color):
             return ColorActionsMenu.content(color: color, core: core)
+        case .timer(let request):
+            return TimerRequestMenu.content(request: request, core: core)
         case .meeting(let meeting):
             return MeetingActionsMenu.content(meeting: meeting, core: core)
         case .entry(let app):
@@ -276,6 +287,7 @@ struct LauncherScreen: PaletteScreen {
         case .calc(let result): core.calculatorCoordinator.copyCalculatorResult(result)
         case .color(let color):
             core.clipboardCoordinator.copyColor(color, as: ColorFormat.primary(for: color))
+        case .timer(let request): core.timerCoordinator.run(request)
         case .meeting(let meeting): core.calendarCoordinator.activateMeeting(id: meeting.id)
         case .entry(let app):
             core.launcherCoordinator.launch(

@@ -21,7 +21,7 @@ struct TinycastApp: App {
 
     private let appName = Bundle.main.appDisplayName
 
-    /// Two independent items: one preference each, no state either can read off the other.
+    /// Three independent items: one preference each, no state either can read off the other.
     var body: some Scene {
         MenuBarExtra(isInserted: menuBarInsertion) {
             MenuBarMenu(appName: appName)
@@ -35,6 +35,25 @@ struct TinycastApp: App {
         } label: {
             CalendarMenuBarLabel(appName: appName)
         }
+
+        MenuBarExtra(isInserted: timerMenuBarInsertion) {
+            TimerMenuBarMenu()
+        } label: {
+            TimerMenuBarLabel()
+        }
+    }
+
+    /// Here only while something runs; dragged out, it stays out until Settings brings it back.
+    private var timerMenuBarInsertion: Binding<Bool> {
+        let settings = AppCore.shared.settings
+        let store = AppCore.shared.timers
+        let isInserted = settings.timersShowInMenuBar && !(store.items.isEmpty && store.ringing.isEmpty)
+        return Binding(
+            get: { isInserted },
+            set: { inserted in
+                guard !inserted, !store.items.isEmpty || !store.ringing.isEmpty else { return }
+                settings.timersShowInMenuBar = false
+            })
     }
 
     /// Read in `body` for Observation; SwiftUI echoes the binding back, so only a change writes.

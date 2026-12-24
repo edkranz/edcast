@@ -455,6 +455,12 @@ in it are in the old one. `SettingsPaneScanner` runs the same `BundleLocalizatio
 Headphones and Battery are named junk or nothing in every table, so their `nameOverrides` entry
 replaces the walk.
 
+## Typed timers
+
+A query that asks for a timer, a stopwatch or an alarm gets a lead card above the results, and ↵ starts
+it. It is read before the calculator, which would otherwise answer the numbers in it, and a query that
+names no such thing never reaches the card. See [timers.md](timers.md).
+
 ## Learned ranking
 
 `LauncherRankingStore` keeps one `LauncherVisit` per entry, keyed by `preferenceKey`: a frecency anchor,
@@ -685,10 +691,10 @@ and three places read it: `FeatureCommandsSection` draws the pane's rows from it
 category gate for it in both `isVisible` and `allowsHotKey`. Stamping the entry rather than sniffing its
 id is what keeps "which pane owns this" out of the entry-ID namespace.
 
-Eleven panes own commands today: AI, Quick Actions, File Search, Notes, Snippets, Navigation,
-Window Management, Clipboard, Emoji, Calendar and Quicklinks. What is left in Settings › Commands is
+Twelve panes own commands today: AI, Quick Actions, File Search, Notes, Snippets, Navigation,
+Window Management, Clipboard, Emoji, Home Assistant, Calendar and Quicklinks. What is left in Settings › Commands is
 the set no feature switch governs: Calculator History, Open Camera, Search Screenshots, Quit Multiple
-Applications, the three backup commands, Check for Updates, Tinycast Settings, About, Support and Quit.
+Applications, Timers & Alarms, Start Stopwatch, the three backup commands, Check for Updates, Tinycast Settings, About, Support and Quit.
 
 A pane's list is also its display order, so `CommandID`'s declaration order is grouped by owner.
 Nothing keys on that order (`CommandCatalog.all` sorts by name and every preference keys on the raw

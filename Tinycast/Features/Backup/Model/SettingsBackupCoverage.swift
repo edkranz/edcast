@@ -125,6 +125,7 @@ enum SettingsBackupCoverage {
             "Accompanies the camera choice, which stays on this Mac.",
         AppSettingsKey.cameraOutputMirrored.rawValue:
             "Accompanies the camera choice, which stays on this Mac.",
+        AppSettingsKey.timersShowInMenuBar.rawValue: Self.edcastLook,
         AppSettingsKey.paletteCornerRadius.rawValue: Self.edcastLook,
         AppSettingsKey.paletteAppearAnimation.rawValue: Self.edcastLook,
         AppSettingsKey.paletteDisappearAnimation.rawValue: Self.edcastLook,

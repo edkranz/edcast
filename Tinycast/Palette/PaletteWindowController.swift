@@ -167,6 +167,8 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         core.calendarCoordinator.paletteDidHide()
         core.roomCoordinator.paletteDidHide()
         core.cameraCoordinator.close()
+        core.timerCoordinator.screenDidClose()
+        core.homeCoordinator.screenDidClose()
         quickLook.close()
         core.palette.noteVisible(false)
         core.clipboardStore.setTextSearchActive(false)
