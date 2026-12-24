@@ -62,7 +62,7 @@ enum SyncSettingScope {
             .joinWindowMinutes, .autoJoinConfirms, .autoJoinNamedProvidersOnly, .meetingBrowser,
             .calendarMenuBarDisplay, .menuBarEvents, .menuBarLinkedEventsOnly,
             .calendarMenuBarHidesWhenEmpty, .hideCurrentEvent, .extensionsShowInLauncher,
-            .paletteOpeningPosition, .cameraResolution, .cameraMirrored:
+            .paletteOpeningPosition, .cameraResolution, .cameraMirrored, .cameraOutputMirrored:
             .otherSettings
         }
     }

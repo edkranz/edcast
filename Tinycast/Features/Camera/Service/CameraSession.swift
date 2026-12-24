@@ -1,5 +1,4 @@
 import AVFoundation
-import AppKit
 
 /// `AVCaptureSession` is not `Sendable`, so the blocking calls go off main behind a box.
 @MainActor
@@ -67,7 +66,7 @@ final class CameraSession {
         return Task.detached { if box.session.isRunning { box.session.stopRunning() } }
     }
 
-    /// PNG rather than the camera's own encoding, so the clipboard history records it as an image.
+    /// In the camera's own encoding, which Photos takes as it is.
     func capturePhoto(mirrored: Bool) async -> Data? {
         guard pendingPhoto == nil, let photoOutput, capture?.isRunning == true,
             // Raised, not returned, by AVFoundation when the input is mid-switch.
@@ -80,10 +79,7 @@ final class CameraSession {
         let photo = PhotoCapture()
         pendingPhoto = photo
         defer { pendingPhoto = nil }
-        guard let encoded = await photo.take(from: photoOutput) else { return nil }
-        return await Task.detached {
-            NSBitmapImageRep(data: encoded)?.representation(using: .png, properties: [:])
-        }.value
+        return await photo.take(from: photoOutput)
     }
 
     private func makeCapture() -> AVCaptureSession {

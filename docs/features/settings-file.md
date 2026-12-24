@@ -143,6 +143,8 @@ Where a number has a special case, the case is a word:
 | `appearance.animationSpeedPercent`      | 25 to 300                                                                   |
 | `commands.shellTerminal`                | `"ghostty"`, `"terminal"`, `"iterm"`, `"warp"`, `"outputWindow"`            |
 | `camera.resolution`                     | `"1920x1080"`, or `null` for Automatic                                      |
+| `camera.mirrored`                       | mirrors the preview; `true` is the default                                  |
+| `camera.outputMirrored`                 | mirrors the saved photo; `false` is the default                             |
 | `windowManagement.gap`                  | 0 to 64                                                                     |
 | `snippets.folder`, `notes.folder`       | an absolute or `~/` path, or `null` for Application Support                 |
 

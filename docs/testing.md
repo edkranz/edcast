@@ -869,9 +869,10 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Camera Preview on: ↵ on the join card opens the panel **already showing live video**: no black
   frame, no blank mid-preview; ↵ joins, Esc drops the join; the camera light goes out with the
   panel, and the first run prompts once, before any panel appears
-- Open Camera: the palette stays up with live video beside the camera list; ↓ switches camera, ⌘K and ⌘P
-  change the resolution, ↵ flashes, copies and leaves the palette open, and Esc or click-away puts the
-  camera light out
+- Open Camera: live video fills the palette, with only the back button and the footer over it; ⌘K switches
+  camera, resolution and the two mirrors. ↵ flashes, adds the photo to Photos and leaves the palette open,
+  also right after a ⌘K choice, and Esc or click-away puts the camera light out
+- With Photos access off in System Settings, ↵ offers to open it and takes no photo
 - With the join card up, changing a video effect in Control Center leaves the preview
   live; the next click outside both the panel and system UI then closes it, and Esc does once the
   panel is clicked
@@ -916,6 +917,8 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 ### System actions and window management
 
 - A confirmation-gated action (Restart, Quit All) confirms, showing the subject's own glyph
+- Quit All Apps Except Frontmost names the app it keeps, from the launcher and from a global hotkey
+- Quit Multiple Applications: ↵ ticks, ⌘K opens on Quit Selected, and a row leaves when its app does
 - Restart and Shut Down follow "Reopen windows when logging back in": after logging back in,
   apps and windows reopen with it on and stay closed with it off. Check both actions and settings
   from the launcher and a global hotkey

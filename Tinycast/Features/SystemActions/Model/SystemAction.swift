@@ -32,6 +32,7 @@ struct SystemAction: Identifiable, Hashable, Sendable {
         case hideOtherApps = "hide-all-apps-except-frontmost"
         case unhideAllApps = "unhide-all-hidden-apps"
         case quitAllApps = "quit-all-apps"
+        case quitOtherApps = "quit-all-apps-except-frontmost"
         case dismissNotifications = "dismiss-notifications"
         case toggleBluetooth = "toggle-bluetooth"
     }
@@ -42,7 +43,7 @@ struct SystemAction: Identifiable, Hashable, Sendable {
         case required(title: String, message: String)
         /// Asks only while Finder's own "Show warning before emptying the Trash" is on.
         case followsFinder(title: String, message: String)
-        /// Quit All alone counts its targets before asking, so its copy is built at call time.
+        /// The Quit All pair count their targets before asking, so the copy is built at call time.
         case computed
     }
 
@@ -109,6 +110,7 @@ enum SystemActionCatalog {
         case .hideOtherApps: return "Hide All Apps Except Frontmost"
         case .unhideAllApps: return "Unhide All Hidden Apps"
         case .quitAllApps: return "Quit All Applications"
+        case .quitOtherApps: return "Quit All Apps Except Frontmost"
         case .dismissNotifications: return "Dismiss Notifications"
         case .toggleBluetooth: return "Toggle Bluetooth"
         }
@@ -144,6 +146,7 @@ enum SystemActionCatalog {
         case .hideOtherApps: return "eye.slash.circle.fill"
         case .unhideAllApps: return "eye.circle.fill"
         case .quitAllApps: return "xmark.circle.fill"
+        case .quitOtherApps: return "xmark.app.fill"
         case .dismissNotifications: return "bell.slash.fill"
         // Not an SF Symbol: the logo is a trademark, so this is a bundled asset.
         case .toggleBluetooth: return "bluetooth"
@@ -162,7 +165,8 @@ enum SystemActionCatalog {
             .toggleBluetooth:
             return .blue
         case .shutDown, .toggleMute, .toggleMicrophoneMute, .volumeUp, .volumeDown, .setVolume, .volume0,
-            .volume25, .volume50, .volume75, .volume100, .emptyTrash, .quitAllApps, .dismissNotifications:
+            .volume25, .volume50, .volume75, .volume100, .emptyTrash, .quitAllApps, .quitOtherApps,
+            .dismissNotifications:
             return .red
         }
     }
@@ -184,7 +188,7 @@ enum SystemActionCatalog {
             return .followsFinder(
                 title: String(localized: "Empty Trash?"),
                 message: String(localized: "The items in the Trash will be permanently deleted."))
-        case .quitAllApps:
+        case .quitAllApps, .quitOtherApps:
             return .computed
         default:
             return .none

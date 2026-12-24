@@ -155,6 +155,8 @@ enum SystemActionRunner {
             return SystemActionFeedback(String(localized: "All Apps Unhidden"))
         case .quitAllApps:
             for app in AppLauncher.quitAllTargets() { app.terminate() }
+        case .quitOtherApps:
+            for app in AppLauncher.quitAllTargets(except: previousApp) { app.terminate() }
         case .dismissNotifications:
             let dismissed = try await dismissNotifications()
             guard dismissed > 0 else {

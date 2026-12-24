@@ -540,8 +540,8 @@ Toggle System Appearance changes macOS; Tinycast follows it only while its own A
 Restart and Shut Down follow macOS's "Reopen windows when logging back in" preference through
 System Events' `with state saving preference`; omitting it always saves window state.
 
-Restart, Shut Down, Log Out, Empty Trash and Quit All Applications confirm before execution: ↵ runs
-the action, Escape cancels. **Empty Trash follows Finder's own "Show warning before emptying the
+Restart, Shut Down, Log Out, Empty Trash, Quit All Applications and Quit All Apps Except Frontmost
+confirm before execution: ↵ runs the action, Escape cancels. **Empty Trash follows Finder's own "Show warning before emptying the
 Trash"** (Finder ▸ Settings ▸ Advanced) rather than overriding it: with the box off it runs without a
 dialog. `SystemActionRunner.finderWarnsBeforeEmptyingTrash` reads `com.apple.finder`'s
 `WarnOnEmptyTrash` at call time, and an absent key counts as on, because Finder writes it only once
@@ -687,8 +687,8 @@ id is what keeps "which pane owns this" out of the entry-ID namespace.
 
 Eleven panes own commands today: AI, Quick Actions, File Search, Notes, Snippets, Navigation,
 Window Management, Clipboard, Emoji, Calendar and Quicklinks. What is left in Settings › Commands is
-the set no feature switch governs: Calculator History, Open Camera, the three backup commands, Check
-for Updates, Tinycast Settings, About, Support and Quit.
+the set no feature switch governs: Calculator History, Open Camera, Search Screenshots, Quit Multiple
+Applications, the three backup commands, Check for Updates, Tinycast Settings, About, Support and Quit.
 
 A pane's list is also its display order, so `CommandID`'s declaration order is grouped by owner.
 Nothing keys on that order (`CommandCatalog.all` sorts by name and every preference keys on the raw
@@ -875,6 +875,9 @@ reading the list there left the dot on until some later launch or quit:
   excluded by PID because About/Settings temporarily flips it to `.regular`). `SystemActionCoordinator.quitAllApps()`
   resolves that list **once**, confirms it with an `NSAlert`, then terminates exactly what was
   confirmed. The palette hides before the alert: it is a floating panel and would sit above it.
+- **Quit All Apps Except Frontmost** the same policy and the same single resolve, less the app the palette
+  covered (`quitAllTargets(except:)`), which the question names and which comes back to the front after.
+- **Quit Multiple Applications** a screen of its own ([quit-apps.md](quit-apps.md)).
 
 Every quit but Force Quit is a graceful `NSRunningApplication.terminate()`, so an app with unsaved
 work still puts up its own save sheet.

@@ -607,8 +607,13 @@ final class AppSettings {
         didSet { defaults.set(cameraResolution?.rawValue, forKey: Key.cameraResolution.rawValue) }
     }
 
+    /// The preview alone: a mirror is what people expect to see, not what they expect to keep.
     var cameraMirrored: Bool {
         didSet { defaults.set(cameraMirrored, forKey: Key.cameraMirrored.rawValue) }
+    }
+
+    var cameraOutputMirrored: Bool {
+        didSet { defaults.set(cameraOutputMirrored, forKey: Key.cameraOutputMirrored.rawValue) }
     }
 
     /// Nil opens meeting links in the default browser.
@@ -876,6 +881,7 @@ final class AppSettings {
         case .cameraDevice: adopt(\.cameraDevice, from: stored)
         case .cameraResolution: adopt(\.cameraResolution, from: stored)
         case .cameraMirrored: adopt(\.cameraMirrored, from: stored)
+        case .cameraOutputMirrored: adopt(\.cameraOutputMirrored, from: stored)
         case .meetingBrowser: adopt(\.meetingBrowserBundleID, from: stored)
         case .menuBarEvents: adopt(\.menuBarEvents, from: stored)
         case .calendarMenuBarDisplay: adopt(\.calendarMenuBarDisplay, from: stored)
@@ -1134,6 +1140,7 @@ final class AppSettings {
         cameraMirrored =
             defaults.object(forKey: Key.cameraMirrored.rawValue) == nil
             || defaults.bool(forKey: Key.cameraMirrored.rawValue)
+        cameraOutputMirrored = defaults.bool(forKey: Key.cameraOutputMirrored.rawValue)
         meetingBrowserBundleID = defaults.string(forKey: Key.meetingBrowser.rawValue)
         // Both default to their zero case, so an unset key needs no presence check.
         menuBarEvents =

@@ -8,7 +8,6 @@ enum PaletteFilterAction: Equatable {
     case fileSearchFilter
     case emojiCategory
     case dictionaryScope
-    case cameraResolution
     case screenshotFilter
     case aiModel
     /// No filter on the header, so the key stays with the search field.
@@ -25,7 +24,6 @@ enum PaletteFilterAction: Equatable {
         case .fileSearch: return .fileSearchFilter
         case .emoji: return .emojiCategory
         case .dictionary: return .dictionaryScope
-        case .camera: return .cameraResolution
         case .screenshots: return .screenshotFilter
         case .ai: return .aiModel
         default: return .ignored

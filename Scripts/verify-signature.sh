@@ -17,6 +17,7 @@ RESOURCE_ENTITLEMENTS=(
     NSContactsUsageDescription=com.apple.security.personal-information.addressbook
     NSLocationWhenInUseUsageDescription=com.apple.security.personal-information.location
     NSPhotoLibraryUsageDescription=com.apple.security.personal-information.photos-library
+    NSPhotoLibraryAddUsageDescription=com.apple.security.personal-information.photos-library
 )
 
 fail() {

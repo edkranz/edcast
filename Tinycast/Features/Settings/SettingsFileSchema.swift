@@ -179,6 +179,7 @@ enum SettingsFileSchema {
         case .cameraDevice: return bind(settings, \.cameraDevice)
         case .cameraResolution: return bind(settings, \.cameraResolution)
         case .cameraMirrored: return bind(settings, \.cameraMirrored)
+        case .cameraOutputMirrored: return bind(settings, \.cameraOutputMirrored)
         }
     }
 

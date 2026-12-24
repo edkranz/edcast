@@ -4,10 +4,12 @@ import Testing
 @testable import Tinycast
 
 struct SystemActionTests {
-    static let confirmed: Set<SystemAction.ID> = [.restart, .shutDown, .logOut, .emptyTrash, .quitAllApps]
+    static let confirmed: Set<SystemAction.ID> = [
+        .restart, .shutDown, .logOut, .emptyTrash, .quitAllApps, .quitOtherApps
+    ]
 
     @Test func theCatalogHoldsEveryAgreedActionOnceInOrder() {
-        #expect(SystemActionCatalog.all.count == 32)
+        #expect(SystemActionCatalog.all.count == 33)
         #expect(SystemActionCatalog.all.map(\.id) == SystemAction.ID.allCases)
     }
 
@@ -48,12 +50,9 @@ struct SystemActionTests {
         #expect(deferring.map(\.id) == [.emptyTrash])
     }
 
-    @Test func quitAllBuildsItsCopyFromTheTargetCount() {
-        #expect(SystemActionCatalog.action(id: .quitAllApps).confirmation == .computed)
-    }
-
-    @Test func quitAllExceptFrontmostStaysOutOfScope() {
-        #expect(!SystemActionCatalog.all.contains { $0.id.rawValue == "quit-all-apps-except-frontmost" })
+    @Test(arguments: [SystemAction.ID.quitAllApps, .quitOtherApps])
+    func quittingEverythingBuildsItsCopyFromTheTargetCount(_ id: SystemAction.ID) {
+        #expect(SystemActionCatalog.action(id: id).confirmation == .computed)
     }
 
     @Test func microphoneMuteIsItsOwnDirectRowApartFromOutputMute() {

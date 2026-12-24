@@ -263,6 +263,8 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var cameraCoordinator = CameraCoordinator(core: self)
     @ObservationIgnored private(set) lazy var screenshotCoordinator = ScreenshotCoordinator(
         paletteCoordinator: paletteCoordinator, windowController: windowController, core: self)
+    @ObservationIgnored private(set) lazy var quitAppsCoordinator = QuitAppsCoordinator(
+        paletteCoordinator: paletteCoordinator)
     @ObservationIgnored private(set) lazy var dictionaryCoordinator = DictionaryCoordinator(
         paletteCoordinator: paletteCoordinator)
     @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
@@ -397,6 +399,7 @@ final class AppCore {
                 case .rooms, .roomWindows: self?.roomCoordinator.load()
                 case .camera: self?.cameraCoordinator.open()
                 case .screenshots: self?.screenshotCoordinator.load()
+                case .quitApps: self?.quitAppsCoordinator.open()
                 default: break
                 }
             }

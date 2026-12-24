@@ -39,4 +39,23 @@ struct CameraResolutionTests {
         #expect(camera.resolution(for: nil) == Self.hd)
         #expect(Self.camera([]).resolution(for: Self.hd) == nil)
     }
+
+    @MainActor
+    @Test func onlyThePreviewStartsMirrored() throws {
+        let preferences = try ScratchDefaults("camera-mirrors")
+        let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+        #expect(settings.cameraMirrored)
+        #expect(!settings.cameraOutputMirrored)
+    }
+
+    @MainActor
+    @Test func theTwoMirrorsAreRememberedApart() throws {
+        let preferences = try ScratchDefaults("camera-mirrors")
+        let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+        settings.cameraMirrored = false
+        settings.cameraOutputMirrored = true
+        let reopened = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+        #expect(!reopened.cameraMirrored)
+        #expect(reopened.cameraOutputMirrored)
+    }
 }

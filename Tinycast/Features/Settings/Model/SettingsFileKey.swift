@@ -135,6 +135,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case cameraDevice = "camera.device"
     case cameraResolution = "camera.resolution"
     case cameraMirrored = "camera.mirrored"
+    case cameraOutputMirrored = "camera.outputMirrored"
 
     var section: String { String(rawValue.prefix { $0 != "." }) }
 

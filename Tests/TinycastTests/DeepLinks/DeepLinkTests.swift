@@ -344,6 +344,8 @@ struct DeepLinkTests {
         (.command(.createQuicklink), false),
         (.command(.pasteSequentially), true),
         (.command(.openCamera), true),
+        (.command(.quitApps), false),
+        (.systemAction(id: .quitOtherApps), true),
         (.windowCommand(id: .leftHalf), true),
         (.customCommand(id: UUID()), true)
     ])

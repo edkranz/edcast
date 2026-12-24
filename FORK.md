@@ -36,7 +36,8 @@ are not changed.
 | Feature                                              | Mostly in                                                     | Doc                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------- |
 | `>` opens a command in a terminal you choose         | `CustomCommands/Model/ShellTerminal.swift`, `FallbackCoordinator.swift` | [launcher.md](docs/features/launcher.md) |
-| Open Camera as a palette screen, with resolutions    | `Features/Camera/`                                            | [camera.md](docs/features/camera.md)     |
+| Open Camera as a full-window palette screen, saving to Photos | `Features/Camera/`                                   | [camera.md](docs/features/camera.md)     |
+| Quit Multiple Applications, and Quit All Apps Except Frontmost | `Features/QuitApps/`, `SystemActions/`              | [quit-apps.md](docs/features/quit-apps.md) |
 | ⌘1…⌘0 open typed results, with a faint hint per row  | `LauncherScreen.swift`, `LauncherList.swift`, `Palette/SlotChordReveal.swift` | [launcher.md](docs/features/launcher.md) |
 | Search Screenshots, a grid of the screenshot folder  | `Features/Screenshots/`                                       | [screenshots.md](docs/features/screenshots.md) |
 | Launcher animations, their speed, opening position   | `Palette/PaletteAnimation.swift`, `PaletteWarp.swift`, `PaletteTransition.swift`, `PaletteOpeningPosition.swift` | [palette.md](docs/features/palette.md) |

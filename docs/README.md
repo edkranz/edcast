@@ -32,6 +32,7 @@ open with an `## Invariants` section; read it before changing anything in that a
 [camera](features/camera.md) ·
 [emoji](features/emoji.md) ·
 [screenshots](features/screenshots.md) ·
+[quit apps](features/quit-apps.md) ·
 [dictionary](features/dictionary.md) ·
 [file search](features/file-search.md) ·
 [menu search](features/menu-search.md) ·

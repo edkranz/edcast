@@ -301,6 +301,7 @@ final class DeepLinkCoordinator {
         case .clipboardHistory: paletteCoordinator.togglePalette(mode: .clipboard, seeding: text)
         case .searchEmoji: paletteCoordinator.togglePalette(mode: .emoji, seeding: text)
         case .searchScreenshots: paletteCoordinator.togglePalette(mode: .screenshots, seeding: text)
+        case .quitApps: paletteCoordinator.togglePalette(mode: .quitApps, seeding: text)
         case .calculatorHistory:
             paletteCoordinator.togglePalette(mode: .calculatorHistory, seeding: text)
         case .searchQuicklinks: paletteCoordinator.togglePalette(mode: .quicklinks, seeding: text)

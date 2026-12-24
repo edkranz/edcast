@@ -68,6 +68,8 @@ private extension MenuPanelCorner {
     var hidesSearchField: Bool { get }
     /// True when the footer and ⌘K still act with no rows — a form's action belongs to the screen.
     var actsWithoutRows: Bool { get }
+    /// True when ↵ belongs to the screen's own fields, so the footer names ⌘↵ for its action.
+    var submitsWithCommand: Bool { get }
     /// Where an open, a new query or a new filter puts the highlight; past row 0 it is centred.
     var landingSelection: Int { get }
 
@@ -114,6 +116,7 @@ extension PaletteScreen {
     func hasActions(at selection: Int) -> Bool { true }
     var hidesSearchField: Bool { false }
     var actsWithoutRows: Bool { false }
+    var submitsWithCommand: Bool { hidesSearchField && actsWithoutRows }
     var landingSelection: Int { 0 }
     func ownsVerticalKeys(at selection: Int) -> Bool { false }
     func tabTarget(from selection: Int, backwards: Bool) -> Int? { nil }

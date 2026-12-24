@@ -137,13 +137,14 @@ enum AppLauncher {
 
     /// Every app with a Dock presence, bar Finder and us; resolved once, so it can't drift.
     @MainActor
-    static func quitAllTargets() -> [NSRunningApplication] {
+    static func quitAllTargets(except kept: NSRunningApplication? = nil) -> [NSRunningApplication] {
         // By bundle, not policy: a window flips us `.regular`, and Settings is a second process.
         let own = Bundle.main.bundleIdentifier
         return NSWorkspace.shared.runningApplications.filter { app in
             app.activationPolicy == .regular
                 && app.bundleIdentifier != own
                 && !quitAllExclusions.contains(app.bundleIdentifier ?? "")
+                && app.processIdentifier != kept?.processIdentifier
         }
     }
 }

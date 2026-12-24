@@ -44,10 +44,13 @@ final class CameraCoordinator {
 
     // MARK: - Opening
 
-    /// Permission comes first: its prompt takes the keyboard, which would close the palette.
+    /// Permissions come first: either prompt takes the keyboard, which would close the palette.
     func show() async {
         if Permissions.cameraAccess() == .notDetermined {
             _ = await Permissions.requestCameraAccess()
+        }
+        if Permissions.cameraAccess() == .granted, PhotoLibrary.access == .notDetermined {
+            await PhotoLibrary.requestAccess()
         }
         core.paletteCoordinator.togglePalette(mode: .camera)
     }
@@ -87,26 +90,40 @@ final class CameraCoordinator {
         retarget()
     }
 
-    func toggleMirrored() {
-        core.settings.cameraMirrored.toggle()
-    }
-
     // MARK: - Shooting
 
     /// The screen stays: one shot is rarely the one you keep.
     func takePhoto() {
         guard isLive, !isShooting else { return }
+        guard PhotoLibrary.access != .denied else { return reportNoPhotosAccess() }
         isShooting = true
         shutterToken = UUID()
         Task {
             defer { isShooting = false }
-            guard let png = await session.capturePhoto(mirrored: core.settings.cameraMirrored) else {
+            guard let photo = await session.capturePhoto(mirrored: core.settings.cameraOutputMirrored)
+            else {
                 core.showMessage(String(localized: "Couldn't take the photo"), tone: .danger)
                 return
             }
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setData(png, forType: .png)
-            core.showMessage(String(localized: "Photo copied"))
+            do {
+                try await PhotoLibrary.save(photo)
+                core.showMessage(String(localized: "Saved to Photos"))
+            } catch {
+                core.showMessage(String(localized: "Couldn't save the photo"), tone: .danger)
+            }
+        }
+    }
+
+    /// Asked before the shutter, so a shot with nowhere to go is never taken.
+    private func reportNoPhotosAccess() {
+        Task {
+            guard
+                await core.reportFailure(
+                    title: String(localized: "Couldn't save the photo"),
+                    message: String(localized: "Tinycast has no access to Photos."), symbol: "photo",
+                    recovery: String(localized: "Open System Settings…"))
+            else { return }
+            PhotoLibrary.openSettings()
         }
     }
 

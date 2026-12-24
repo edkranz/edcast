@@ -128,10 +128,11 @@ struct RootPaletteView: View {
         case .dictionary:
             return DictionaryScreen(session: dictionary, core: core, vm: vm)
         case .camera:
-            return CameraScreen(
-                coordinator: core.cameraCoordinator, core: core, vm: vm, openActions: openActions)
+            return CameraScreen(coordinator: core.cameraCoordinator, core: core)
         case .screenshots:
             return ScreenshotScreen(coordinator: core.screenshotCoordinator, vm: vm, openActions: openActions)
+        case .quitApps:
+            return QuitAppsScreen(coordinator: core.quitAppsCoordinator, vm: vm, openActions: openActions)
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,
@@ -230,12 +231,6 @@ struct RootPaletteView: View {
             })
     }
 
-    private var cameraResolutionContent: PopoverMenuContent {
-        PopoverMenuContent(
-            items: CameraScreen.resolutionItems(
-                coordinator: core.cameraCoordinator, preferred: settings.cameraResolution))
-    }
-
     private var appMenuContent: PopoverMenuContent {
         let appName = Bundle.main.appDisplayName
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -305,8 +300,6 @@ struct RootPaletteView: View {
             return headerMenu(emojiCategoryContent, width: metrics.size.emojiCategoryMenuWidth)
         case .dictionaryScope:
             return headerMenu(dictionaryScopeContent, width: metrics.size.fileSearchFilterMenuWidth)
-        case .cameraResolution:
-            return headerMenu(cameraResolutionContent, width: metrics.size.fileSearchFilterMenuWidth)
         case .screenshotFilter:
             return headerMenu(screenshotFilterContent, width: metrics.size.fileSearchFilterMenuWidth)
         case .aiModel:
@@ -371,7 +364,7 @@ struct RootPaletteView: View {
                     if !isCollapsed {
                         bottomBar(
                             pillLabel: screen.primaryActionTitle, showActionGroup: showActionGroup,
-                            formPrimaryShortcut: screen.hidesSearchField && screen.actsWithoutRows,
+                            formPrimaryShortcut: screen.submitsWithCommand,
                             primaryActionEnabled: screen.isPrimaryActionEnabled(at: sel),
                             showActions: screen.hasActions(at: sel))
                     }
@@ -512,6 +505,7 @@ struct RootPaletteView: View {
                 }
                 core.cameraCoordinator.screenDidChange(to: vm.mode)
                 core.screenshotCoordinator.screenDidChange(to: vm.mode)
+                core.quitAppsCoordinator.screenDidChange(to: vm.mode)
                 if vm.mode != .menuSearch { menuSearch.reset() }
                 if vm.mode != .switchWindows { windowSwitch.reset() }
                 if vm.mode != .meetingDetails { calendarStore.clearDetails() }
@@ -825,7 +819,7 @@ struct RootPaletteView: View {
             headerGutter(width: metrics.spacing.md * 2)
             // Every sub-screen leaves the same way, so the slot reads the same on all of them.
             if vm.mode != .launcher {
-                HeaderBackButton(help: backHelp, action: goBack)
+                HeaderBackButton(help: backHelp, floats: vm.mode == .camera, action: goBack)
             } else {
                 Image(systemName: typesShellCommand ? "terminal" : vm.mode.systemImage)
                     .font(metrics.typography.headerIcon)
@@ -878,14 +872,6 @@ struct RootPaletteView: View {
                     isOpen: openMenu == .dictionaryScope,
                     help: String(localized: "Dictionary or thesaurus  ⌘P"),
                     action: toggleDictionaryScope)
-            }
-            if !isCollapsed, vm.mode == .camera, let resolution = core.cameraCoordinator.resolution {
-                headerGutter(width: metrics.spacing.md)
-                HeaderMenuButton(
-                    title: resolution.title, systemImage: "aspectratio",
-                    isOpen: openMenu == .cameraResolution,
-                    help: String(localized: "Resolution  ⌘P"),
-                    action: toggleCameraResolution)
             }
             if !isCollapsed, vm.mode == .screenshots {
                 headerGutter(width: metrics.spacing.md)
@@ -1177,7 +1163,6 @@ struct RootPaletteView: View {
         case .fileSearchFilter: toggleFileSearchFilter()
         case .emojiCategory: toggleEmojiCategory()
         case .dictionaryScope: toggleDictionaryScope()
-        case .cameraResolution: toggleCameraResolution()
         case .screenshotFilter: toggleScreenshotFilter()
         case .aiModel: toggleAIModel()
         case .ignored: return false
@@ -1202,19 +1187,6 @@ struct RootPaletteView: View {
         guard dictionary.hasThesaurus else { return }
         let active = DictionaryScope.allCases.firstIndex(of: dictionary.scope) ?? 0
         open(.dictionaryScope, highlighting: active)
-    }
-
-    private func toggleCameraResolution() {
-        if openMenu == .cameraResolution {
-            closeMenus()
-            return
-        }
-        let coordinator = core.cameraCoordinator
-        guard let camera = coordinator.selected else { return }
-        let chosen = settings.cameraResolution == nil ? nil : coordinator.resolution
-        // Automatic leads the list, ahead of every size the camera has.
-        let active = chosen.flatMap(camera.resolutions.firstIndex).map { $0 + 1 } ?? 0
-        open(.cameraResolution, highlighting: active)
     }
 
     private func toggleScreenshotFilter() {
@@ -1451,9 +1423,8 @@ struct RootPaletteView: View {
         case .actions: .bottomTrailing
         case .argumentOptions: .belowHeaderTrailing
         case .inputOptions(let corner): corner
-        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .cameraResolution,
-            .screenshotFilter, .aiModel,
-            .aiReasoning,
+        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .screenshotFilter,
+            .aiModel, .aiReasoning,
             .aiAttachments, .extensionAccessory:
             .belowHeaderTrailing
         case nil: nil
@@ -1538,7 +1509,7 @@ struct RootPaletteView: View {
         // Close first: an action opening a window must find the palette key, or nothing hides it.
         closeMenus()
         // A mouse click on a row takes the caret with it; menus close back into the field.
-        if argumentFocused == nil, !vm.mode.isNativeEditor { searchFocused = true }
+        if argumentFocused == nil, !vm.mode.isNativeEditor, vm.mode != .camera { searchFocused = true }
         content.activate(index)
     }
 
@@ -1688,7 +1659,6 @@ private enum OpenMenu: Equatable {
     case fileSearchFilter
     case emojiCategory
     case dictionaryScope
-    case cameraResolution
     case screenshotFilter
     case aiModel
     case aiReasoning
@@ -1743,6 +1713,8 @@ private struct MenuCircleButton: View {
 /// Hover state lives here, so lighting the chevron never re-renders the header around it.
 private struct HeaderBackButton: View {
     let help: String
+    /// Over a live picture the bare chevron would be lost, so it takes the footer's glass.
+    var floats = false
     let action: () -> Void
     @State private var hovered = false
     @Environment(\.metrics) private var metrics
@@ -1759,6 +1731,13 @@ private struct HeaderBackButton: View {
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
         .animation(.easeOut(duration: Theme.Duration.hover), value: hovered)
+        .background {
+            if floats {
+                Color.clear
+                    .frame(width: metrics.size.menuButton, height: metrics.size.menuButton)
+                    .frosted(in: metrics.pill)
+            }
+        }
         .help(help)
     }
 }

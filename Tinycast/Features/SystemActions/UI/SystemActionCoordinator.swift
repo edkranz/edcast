@@ -42,7 +42,11 @@ final class SystemActionCoordinator {
         }
         switch action.confirmation {
         case .computed:
-            await quitAllApps()
+            if action.id == .quitOtherApps {
+                await quitOtherApps(than: previousApp)
+            } else {
+                await quitAllApps()
+            }
             return
         case .followsFinder where !SystemActionRunner.finderWarnsBeforeEmptyingTrash:
             break
@@ -124,5 +128,25 @@ final class SystemActionCoordinator {
                 confirmTitle: String(localized: "Quit All"))
         else { return }
         for app in targets { app.terminate() }
+    }
+
+    /// The kept app is the one the palette covered, and the question names it.
+    private func quitOtherApps(than kept: NSRunningApplication?) async {
+        guard let kept, let name = kept.localizedName else { return }
+        let targets = AppLauncher.quitAllTargets(except: kept)
+        guard !targets.isEmpty else {
+            core.showMessage(String(localized: "No other applications are open"), tone: .neutral)
+            return
+        }
+        guard
+            await core.confirm(
+                title: String(localized: "Quit \(targets.count) applications?"),
+                message: String(
+                    localized: "“\(name)” stays open. Apps with unsaved changes will ask you to save."),
+                symbol: SystemActionCatalog.action(id: .quitOtherApps).sfSymbol,
+                confirmTitle: String(localized: "Quit Others"))
+        else { return }
+        for app in targets { app.terminate() }
+        kept.activate()
     }
 }
