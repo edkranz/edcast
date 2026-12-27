@@ -106,7 +106,8 @@ extension SettingsAnchor {
     static let emojiCommands = Self(tab: .emoji, title: "Commands")
     static let emojiAppearance = Self(tab: .emoji, title: "Appearance")
 
-    static let homeAssistantConnection = Self(tab: .homeAssistant, title: "Connection")
+    static let homeAssistantHomes = Self(tab: .homeAssistant, title: "Homes")
+    static let homeAssistantLauncher = Self(tab: .homeAssistant, title: "Launcher")
     static let homeAssistantCommands = Self(tab: .homeAssistant, title: "Commands")
 
     static let calendarCalendar = Self(tab: .calendar, title: "Calendar")

@@ -41,6 +41,22 @@ struct KeychainSecretStore: Sendable {
         return true
     }
 
+    /// Every account the scope holds, without reading a secret.
+    func accounts() throws -> [UUID] {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll
+        ]
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound { return [] }
+        guard status == errSecSuccess else { throw StoreError.keychain(status) }
+        let items = result as? [[String: Any]] ?? []
+        return items.compactMap { ($0[kSecAttrAccount as String] as? String).flatMap(UUID.init) }
+    }
+
     func setSecret(_ secret: String, for account: UUID) throws {
         guard let data = secret.data(using: .utf8) else { throw StoreError.invalidEncoding }
         let lookup = query(for: account, returningData: false)

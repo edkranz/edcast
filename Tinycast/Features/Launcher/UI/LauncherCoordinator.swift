@@ -118,6 +118,11 @@ final class LauncherCoordinator {
             core.roomCoordinator.enterRoom(id: id)
             return
         }
+        // A room takes the palette over; a device hides it once it knows what it is running.
+        if let item = HomeItemID(entryID: app.id) {
+            if app.kind == .homeRoom { core.homeCoordinator.open(item) } else { core.homeCoordinator.runFromLauncher(item) }
+            return
+        }
         if app.kind == .windowLayout {
             // The coordinator hides the palette itself: a layout must not restore focus first.
             guard let id = WindowLayout.id(fromEntryID: app.id) else { return }
@@ -157,7 +162,7 @@ final class LauncherCoordinator {
             guard let snippetID = StoredSnippet.id(fromEntryID: app.id) else { return }
             snippetCoordinator.expandSnippet(id: snippetID, target: previous)
         case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
-            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .meeting:
+            .windowRoom, .homeDevice, .homeRoom, .quicklink, .appleShortcut, .extensionCommand, .meeting:
             break  // handled above
         }
     }

@@ -142,6 +142,8 @@ Where a number has a special case, the case is a word:
 | `appearance.appearAnimation`            | `"system"`, `"none"`, `"fade"`, `"pop"`, `"genie"`, `"jelly"`, …, `"surprise"` |
 | `appearance.animationSpeedPercent`      | 25 to 300                                                                   |
 | `commands.shellTerminal`                | `"ghostty"`, `"terminal"`, `"iterm"`, `"warp"`, `"outputWindow"`            |
+| `homeAssistant.roomsShowInLauncher`     | lists Home Assistant rooms in the launcher; `true` is the default           |
+| `homeAssistant.launcherDevices`         | the devices the launcher lists, as `home ID/entity ID`                      |
 | `camera.resolution`                     | `"1920x1080"`, or `null` for Automatic                                      |
 | `camera.mirrored`                       | mirrors the preview; `true` is the default                                  |
 | `camera.outputMirrored`                 | mirrors the saved photo; `false` is the default                             |

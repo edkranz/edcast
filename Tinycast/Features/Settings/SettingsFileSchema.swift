@@ -163,6 +163,8 @@ enum SettingsFileSchema {
         case .emojiSkinTone: return bind(settings, \.emojiSkinTone)
         case .emojiGridColumns: return bind(settings, \.emojiGridColumns)
         case .emojiCommands: return launcher.commandsBinding(for: key, owner: .emoji)
+        case .homeRoomsShowInLauncher: return bind(settings, \.homeRoomsShowInLauncher)
+        case .homeLauncherDevices: return bind(settings, \.homeLauncherDevices)
         case .homeAssistantCommands:
             return launcher.commandsBinding(for: key, owner: .homeAssistant)
         case .calendarShowInLauncher: return bind(settings, \.calendarShowInLauncher)

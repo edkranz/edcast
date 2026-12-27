@@ -45,6 +45,10 @@ extension AppCore {
             .init(
                 observe: { [calcHistory] in _ = calcHistory.entries },
                 reload: { [calcHistory] in calcHistory.reload() })
+        case .homeOutlines:
+            .init(
+                observe: { [homeOutlines] in _ = homeOutlines.outlines },
+                reload: { [homeOutlines] in homeOutlines.reload() })
         }
     }
 

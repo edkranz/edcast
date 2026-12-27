@@ -48,6 +48,8 @@ final class AppCore {
     let calcHistory = CalculatorHistoryStore()
     let timers = TimerStore(
         fileURL: AppPaths.applicationSupport().appendingPathComponent("timers.json"))
+    let homeOutlines = HomeOutlineStore(
+        fileURL: AppPaths.applicationSupport().appendingPathComponent("home-rooms.json"))
     let currencyRates = CurrencyRateStore()
     let regionNumberFormat = RegionNumberFormatMonitor()
     let calendarStore = CalendarStore()
@@ -270,8 +272,9 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var timerCoordinator = TimerCoordinator(
         store: timers, settings: settings, paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var homeCoordinator = HomeCoordinator(
-        store: HomeStore(loadCredentials: { HomeCredentialStore().load() }), palette: palette,
-        paletteCoordinator: paletteCoordinator, core: self)
+        manager: HomeServerManager(
+            outlines: homeOutlines, loadServers: { HomeCredentialStore().servers() }),
+        settings: settings, palette: palette, paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var dictionaryCoordinator = DictionaryCoordinator(
         paletteCoordinator: paletteCoordinator)
     @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
@@ -413,6 +416,7 @@ final class AppCore {
                 }
             }
             timerCoordinator.start()
+            homeCoordinator.start()
             updateCoordinator.applyEnabled()
             calendarCoordinator.applyEnabled()
             Task { await emojiIndex.load(languages: SystemLanguages.preferred) }
@@ -855,6 +859,11 @@ final class AppCore {
                 _ = $0.quicklinksEnabled
                 _ = $0.quicklinksShowInLauncher
             }, reproject: { $0.quicklinkCoordinator.applyQuicklinksPresence() })
+        track(
+            {
+                _ = $0.homeRoomsShowInLauncher
+                _ = $0.homeLauncherDevices
+            }, reproject: { $0.homeCoordinator.applyPresence() })
         track(
             { _ = $0.appleShortcutsEnabled },
             reproject: { $0.appleShortcutCoordinator.applyPresence() })

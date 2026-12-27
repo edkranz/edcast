@@ -262,7 +262,7 @@ and nothing is copied.
   pane keeps the user's latest input while the main app catches up. Each process writes the
   resulting values into its defaults before its stores reload, since cfprefsd delivers writes late.
   Quicklinks, chat presets, custom quick actions, the login item and the learning stores (ranking,
-  frequent emoji, calculator history) are domains, re-read whole; the ranking's write settles before the
+  frequent emoji, calculator history) and the Home Assistant outlines are domains, re-read whole; the ranking's write settles before the
   peer is told. A store a pane writes outside defaults must be a `SharedDomain`, or the main app writes
   its stale copy back; `AppCore` binds every case in a switch, so a new one fails to build until both
   roles can re-read it.

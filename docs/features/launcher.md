@@ -623,6 +623,12 @@ enters it through `RoomCoordinator.enterRoom(id:)`, which hides the palette itse
 the two room commands leave together with `windowRoomsShowInLauncher`. See
 [window-rooms.md](window-rooms.md).
 
+## Home devices and rooms
+
+`HomeCoordinator` supplies the `.homeDevice` and `.homeRoom` slices together, published after the window
+rooms. Typing `rooms` lists both kinds of room (`Kind.categoryPeers`). See
+[home-assistant.md](home-assistant.md).
+
 ## Quicklinks
 
 `QuicklinkStore` supplies its slice the same way custom commands do, sorted pinned-first then
@@ -804,12 +810,13 @@ favorite, alias and learned ranking survive the round trip, and its shortcut kee
 
 The row is offered only where Settings can undo it, and `KindDescriptor.canHideFromSearch` is that
 rule: per kind, and a new `Kind` case has to answer it to compile. Applications, System Settings,
-Commands, Quick Actions, System Actions, Window Commands, Window Layouts, Rooms and extension commands each
+Commands, Quick Actions, System Actions, Window Commands, Window Layouts, Rooms, Home Rooms and extension commands each
 draw a per-row checkbox in their pane, so they carry it. Snippets do not: their pane lists a record
 with its own switches, not a launcher checkbox; a hide nothing in Settings can visibly undo is a
 trap, not a shortcut. Quicklinks and custom commands differ: each editor has its own **Show in root
 search** switch, so the row offers **Hide from Root Search** and `hideFromSearch(at:)` clears that
-`showsInRootSearch` flag instead of writing `VisibilityStore`.
+`showsInRootSearch` flag instead of writing `VisibilityStore`. A home device is listed only because it was
+chosen, so there the row takes it off that list.
 `AppActionsMenu` adds the query-driven guard the favorites row already uses: a typed URL lives only
 for its query and has no preference to write.
 

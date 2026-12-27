@@ -35,8 +35,32 @@ final class HomeConnection {
         }
     }
 
+    /// Subscribed before the states are asked for, so no change falls between the two.
+    func load(token: String) async throws -> HomeDirectory {
+        try await authenticate(token: token)
+        try await request("subscribe_events", ["event_type": .string("state_changed")])
+        async let areas = request("config/area_registry/list")
+        async let devices = request("config/device_registry/list")
+        async let registry = request("config/entity_registry/list_for_display")
+        async let states = request("get_states")
+        async let config = request("get_config")
+        return await Self.build(
+            areas: try await areas, devices: try await devices, registry: try await registry,
+            states: try await states, config: try await config)
+    }
+
+    @concurrent
+    private nonisolated static func build(
+        areas: JSONValue, devices: JSONValue, registry: JSONValue, states: JSONValue, config: JSONValue
+    ) async -> HomeDirectory {
+        HomeDirectory(
+            areas: areas, devices: devices, registry: registry, states: states, config: config)
+    }
+
     /// Patient, because the first try waits on macOS asking about the local network.
-    static func check(_ credentials: HomeCredentials, timeout: Duration = .seconds(45)) async throws {
+    static func check(
+        _ credentials: HomeCredentials, timeout: Duration = .seconds(45)
+    ) async throws -> HomeDirectory {
         let connection = HomeConnection(socket: HomeWebSocket(address: credentials.address))
         let deadline = Task {
             try await Task.sleep(for: timeout)
@@ -46,7 +70,11 @@ final class HomeConnection {
             deadline.cancel()
             connection.close()
         }
-        try await connection.authenticate(token: credentials.token)
+        do {
+            return try await connection.load(token: credentials.token)
+        } catch HomeError.lost {
+            throw HomeError.unreachable(isLocal: credentials.address.isLocal)
+        }
     }
 
     @discardableResult

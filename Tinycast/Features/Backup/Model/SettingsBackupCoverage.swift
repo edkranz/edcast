@@ -126,6 +126,9 @@ enum SettingsBackupCoverage {
         AppSettingsKey.cameraOutputMirrored.rawValue:
             "Accompanies the camera choice, which stays on this Mac.",
         AppSettingsKey.timersShowInMenuBar.rawValue: Self.edcastLook,
+        AppSettingsKey.homeRoomsShowInLauncher.rawValue: Self.edcastLook,
+        AppSettingsKey.homeLauncherDevices.rawValue:
+            "Names homes by the Keychain items that hold their tokens, which stay on this Mac.",
         AppSettingsKey.paletteCornerRadius.rawValue: Self.edcastLook,
         AppSettingsKey.paletteAppearAnimation.rawValue: Self.edcastLook,
         AppSettingsKey.paletteDisappearAnimation.rawValue: Self.edcastLook,

@@ -170,7 +170,11 @@ struct LauncherScreen: PaletteScreen {
         case .meeting(let meeting):
             return meeting.link == nil
                 ? String(localized: "Open in Calendar") : String(localized: "Join Meeting")
-        case .entry(let app): return app.kind.descriptor.openVerb.resolved()
+        case .entry(let app):
+            guard app.kind == .homeDevice, let device = HomeItemID(entryID: app.id) else {
+                return app.kind.descriptor.openVerb.resolved()
+            }
+            return core.homeCoordinator.launcherActionTitle(device)
         case .file(let result):
             return result.isDirectory ? String(localized: "Open Folder") : String(localized: "Open File")
         case .fallback(let fallback, _): return fallback.openVerb
@@ -485,6 +489,8 @@ struct LauncherScreen: PaletteScreen {
             core.quicklinkCoordinator.setQuicklinkShowsInRootSearch(false, id: id)
         } else if let id = CustomCommand.id(fromEntryID: app.id) {
             core.customCommandCoordinator.setCustomCommandShowsInRootSearch(false, id: id)
+        } else if app.kind == .homeDevice, let device = HomeItemID(entryID: app.id) {
+            core.homeCoordinator.setInLauncher(false, device)
         } else if app.canHideFromSearch {
             visibility.setItemVisible(false, for: app)
         } else {

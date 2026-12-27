@@ -12,6 +12,8 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case windowCommand
         case windowLayout
         case windowRoom
+        case homeDevice
+        case homeRoom
         case quicklink
         case appleShortcut
         case extensionCommand
@@ -67,6 +69,16 @@ struct AppEntry: Identifiable, Hashable, Sendable {
             case .windowRoom:
                 return KindDescriptor(
                     label: "Room", sectionTitle: "Rooms", openVerb: "Enter Room",
+                    canHideFromSearch: true, canRevealInFinder: false, canDragOut: false,
+                    isSymbolIcon: true, rankPriority: 3)
+            case .homeDevice:
+                return KindDescriptor(
+                    label: "Home Device", sectionTitle: "Home Devices", openVerb: "Control Device",
+                    canHideFromSearch: false, canRevealInFinder: false, canDragOut: false,
+                    isSymbolIcon: true, rankPriority: 3)
+            case .homeRoom:
+                return KindDescriptor(
+                    label: "Home Room", sectionTitle: "Home Rooms", openVerb: "Open Room",
                     canHideFromSearch: true, canRevealInFinder: false, canDragOut: false,
                     isSymbolIcon: true, rankPriority: 3)
             case .quicklink:
@@ -176,7 +188,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
             .windowRoom, .quicklink, .appleShortcut, .snippet:
             return HotKeyAction(entryID: id)
-        case .extensionCommand, .meeting:
+        case .extensionCommand, .meeting, .homeDevice, .homeRoom:
             return nil
         }
     }
@@ -216,6 +228,9 @@ struct AppEntry: Identifiable, Hashable, Sendable {
             return .tile(
                 symbol: symbolName ?? WindowLayout.sfSymbol, tint: SettingsTab.windowManagement.tint)
         case .windowRoom: return .tile(symbol: Room.sfSymbol, tint: SettingsTab.windowManagement.tint)
+        case .homeDevice, .homeRoom:
+            return .tile(
+                symbol: symbolName ?? CommandID.homeAssistant.sfSymbol, tint: SettingsTab.homeAssistant.tint)
         case .quicklink:
             return .tile(symbol: symbolName ?? Quicklink.sfSymbol, tint: SettingsTab.quicklinks.tint)
         case .snippet: return .tile(symbol: "text.quote", tint: SettingsTab.snippets.tint)
@@ -326,12 +341,15 @@ extension AppEntry.Kind {
     }
 
     static func matching(by query: LauncherOrder.CategoryQuery) -> Set<AppEntry.Kind> {
-        if let kind = named(by: query) { return [kind] }
+        if let kind = named(by: query) { return kind.categoryPeers }
         return Set(
-            categoryNames.compactMap { kind, names in
-                names.contains(where: query.matches) ? kind : nil
+            categoryNames.flatMap { kind, names in
+                names.contains(where: query.matches) ? kind.categoryPeers : []
             })
     }
+
+    /// `rooms` means the home's as much as a window room, whichever section is called that.
+    var categoryPeers: Set<AppEntry.Kind> { self == .windowRoom ? [self, .homeRoom] : [self] }
 }
 
 @MainActor
@@ -394,6 +412,7 @@ final class AppIndex {
     private var customWindowSizeEntries: [AppEntry] = []
     private var windowLayoutEntries: [AppEntry] = []
     private var windowRoomEntries: [AppEntry] = []
+    private var homeEntries: [AppEntry] = []
     private var quicklinkEntries: [AppEntry] = []
     private var appleShortcutEntries: [AppEntry] = []
     private var customQuickActionEntries: [AppEntry] = []
@@ -543,6 +562,13 @@ final class AppIndex {
         let entries = rooms.sorted(by: Room.precedes).map(AppEntry.init)
         guard entries != windowRoomEntries else { return }
         windowRoomEntries = entries
+        publishEntries()
+    }
+
+    /// Devices then rooms, the order `LauncherList` draws their sections in.
+    func setHomeItems(_ entries: [AppEntry]) {
+        guard entries != homeEntries else { return }
+        homeEntries = entries
         publishEntries()
     }
 
@@ -703,7 +729,7 @@ final class AppIndex {
             + Self.named(
                 extensionEntries + quicklinkEntries + appleShortcutEntries + snippetEntries
                     + Self.systemActionEntries + windowLayoutEntries + windowRoomEntries
-                    + windowCommandEntries
+                    + homeEntries + windowCommandEntries
                     + customWindowSizeEntries + customCommandEntries + quickActionEntries
                     + commandEntries)
         guard updated != searchEntries else { return }
@@ -730,7 +756,7 @@ final class AppIndex {
         return matchMemo.value(for: matchKey(q, limit: limit)) {
             let category = LauncherOrder.CategoryQuery(q)
             if let kind = AppEntry.Kind.named(by: category) {
-                return Results(entries: categoryListing(kind, query: category.name))
+                return Results(entries: categoryListing(kind.categoryPeers, query: category.name))
             }
             let ranked = rank(q, limit: limit)
             let listed = categoryRemainder(AppEntry.Kind.matching(by: category), excluding: ranked)
@@ -739,9 +765,9 @@ final class AppIndex {
     }
 
     /// Slice order is section order, so filtering keeps sections and selection aligned.
-    private func categoryListing(_ kind: AppEntry.Kind, query: String) -> [AppEntry] {
+    private func categoryListing(_ kinds: Set<AppEntry.Kind>, query: String) -> [AppEntry] {
         let listed = searchEntries.filter {
-            $0.kind == kind || FuzzyMatch.normalized($0.name) == query
+            kinds.contains($0.kind) || FuzzyMatch.normalized($0.name) == query
         }
         return byUsage(listed, usage: ranking.snapshot())
     }

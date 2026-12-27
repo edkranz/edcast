@@ -22,6 +22,8 @@ final class HomeStore {
 
     private(set) var phase: Phase = .notSetUp
     private(set) var directory = HomeDirectory()
+    /// The rooms as each new connection finds them, for whoever keeps them.
+    @ObservationIgnored var onLoad: ((HomeDirectory) -> Void)?
 
     @ObservationIgnored private let loadCredentials: () -> HomeCredentials?
     @ObservationIgnored private let makeSocket: (HomeAddress) -> any HomeSocket
@@ -72,6 +74,16 @@ final class HomeStore {
         connect()
     }
 
+    /// Waits out a connection being made, and throws why there is none.
+    func ready() async throws {
+        await attempt?.value
+        switch phase {
+        case .ready: return
+        case .failed(let error): throw error
+        case .notSetUp, .connecting: throw HomeError.lost
+        }
+    }
+
     func close() {
         guard isOpen else { return }
         isOpen = false
@@ -107,7 +119,7 @@ final class HomeStore {
             }
             defer { deadline.cancel() }
             do {
-                let directory = try await Self.load(over: connection, token: credentials.token)
+                let directory = try await connection.load(token: credentials.token)
                 self?.connected(connection, directory)
             } catch {
                 let failure = error as? HomeError ?? .lost
@@ -118,28 +130,6 @@ final class HomeStore {
         }
     }
 
-    /// Subscribed before the states are asked for, so no change falls between the two.
-    private static func load(
-        over connection: HomeConnection, token: String
-    ) async throws -> HomeDirectory {
-        try await connection.authenticate(token: token)
-        try await connection.request("subscribe_events", ["event_type": .string("state_changed")])
-        async let areas = connection.request("config/area_registry/list")
-        async let devices = connection.request("config/device_registry/list")
-        async let registry = connection.request("config/entity_registry/list_for_display")
-        async let states = connection.request("get_states")
-        return await build(
-            areas: try await areas, devices: try await devices, registry: try await registry,
-            states: try await states)
-    }
-
-    @concurrent
-    private nonisolated static func build(
-        areas: JSONValue, devices: JSONValue, registry: JSONValue, states: JSONValue
-    ) async -> HomeDirectory {
-        HomeDirectory(areas: areas, devices: devices, registry: registry, states: states)
-    }
-
     private func connected(_ connection: HomeConnection, _ loaded: HomeDirectory) {
         guard connection === self.connection else { return connection.close() }
         directory = loaded
@@ -147,6 +137,7 @@ final class HomeStore {
         let missed = early
         early = []
         missed.forEach(receive)
+        onLoad?(loaded)
         connection.onClose = { [weak self] _ in self?.dropped(connection) }
         pinging = Task { [weak self, timing] in
             while !Task.isCancelled {

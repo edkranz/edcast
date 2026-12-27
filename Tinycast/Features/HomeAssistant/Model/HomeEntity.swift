@@ -85,6 +85,11 @@ struct HomeEntity: Identifiable, Equatable, Sendable {
 
         var isReadOnly: Bool { self == .sensor || self == .binarySensor || self == .other }
 
+        /// Nothing for ↵ to do on its own, so the launcher opens the room it is in.
+        var opensRoom: Bool {
+            isReadOnly || [.select, .inputSelect, .number, .inputNumber].contains(self)
+        }
+
         /// What nobody files under a room, and so gets a group of its own.
         var isRoutine: Bool { self == .scene || self == .script || self == .automation }
     }

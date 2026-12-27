@@ -28,7 +28,7 @@ enum AppActionsMenu {
                 })
         }
         // These carry their own Show in root search switch rather than a pane checkbox.
-        let hidesFromRoot = app.kind == .quicklink || app.kind == .customCommand
+        let hidesFromRoot = app.kind == .quicklink || app.kind == .customCommand || app.kind == .homeDevice
         if isPersistent, app.canHideFromSearch || hidesFromRoot {
             let title =
                 hidesFromRoot
@@ -135,6 +135,12 @@ enum AppActionsMenu {
                 core.launcherCoordinator.launch(app, searchQuery: searchQuery)
             }
         }
+        let device = app.kind == .homeDevice ? HomeItemID(entryID: app.id) : nil
+        if let device, let entity = core.homeCoordinator.liveEntity(device), !entity.commands.isEmpty {
+            return HomeActionsMenu.items(entity: entity, hasArrows: false) {
+                core.homeCoordinator.runFromLauncher(device, command: $0)
+            }
+        }
         let primarySymbol =
             switch app.kind {
             case .application, .command, .extensionCommand: "list.dash.header.rectangle"
@@ -142,7 +148,9 @@ enum AppActionsMenu {
             }
         var items = [
             PopoverMenuItem(
-                title: app.kind.descriptor.openVerb.resolved(), systemImage: primarySymbol,
+                title: device.map(core.homeCoordinator.launcherActionTitle)
+                    ?? app.kind.descriptor.openVerb.resolved(),
+                systemImage: primarySymbol,
                 shortcut: "↵"
             ) { core.launcherCoordinator.launch(app, searchQuery: searchQuery) }
         ]

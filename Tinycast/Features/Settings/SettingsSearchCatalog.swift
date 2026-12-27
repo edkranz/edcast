@@ -591,11 +591,17 @@ enum SettingsSearchCatalog {
             pane: .homeAssistant,
             keywords: ["smart home", "lights", "rooms", "devices", "hass", "automation"]),
         .init(
-            .homeAssistantConnection, "Address",
-            keywords: ["url", "server", "host", "homeassistant.local"]),
+            .homeAssistantHomes, "Add Home Assistant",
+            keywords: [
+                "url", "server", "host", "address", "homeassistant.local", "long-lived", "access token",
+                "connect", "sign in"
+            ]),
         .init(
-            .homeAssistantConnection, "Access Token",
-            keywords: ["long-lived", "password", "sign in", "connect"]),
+            .homeAssistantLauncher, "Show rooms in launcher",
+            keywords: ["search", "root search", "kitchen"]),
+        .init(
+            .homeAssistantLauncher, "Devices in Launcher",
+            keywords: ["search", "root search", "lights", "switches", "choose", "pin"]),
         .init(
             group: .homeAssistantCommands, "Home Assistant commands",
             keywords: ["shortcut", "hotkey", "launcher"])

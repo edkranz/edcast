@@ -22,7 +22,7 @@ enum SyncSettingScope {
             .quicklinksEnabled, .appleShortcutsEnabled, .aiEnabled, .dictationModel,
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
             .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
-            .clipboardEnabled, .shellTerminal, .cameraDevice:
+            .clipboardEnabled, .shellTerminal, .cameraDevice, .homeLauncherDevices:
             nil
         case .showInMenuBar: .showInMenuBar
         case .appearance, .animationsEnabled, .iconStyle, .paletteCornerRadius, .paletteAppearAnimation,
@@ -63,7 +63,7 @@ enum SyncSettingScope {
             .calendarMenuBarDisplay, .menuBarEvents, .menuBarLinkedEventsOnly,
             .calendarMenuBarHidesWhenEmpty, .hideCurrentEvent, .extensionsShowInLauncher,
             .paletteOpeningPosition, .cameraResolution, .cameraMirrored, .cameraOutputMirrored,
-            .timersShowInMenuBar:
+            .timersShowInMenuBar, .homeRoomsShowInLauncher:
             .otherSettings
         }
     }

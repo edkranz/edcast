@@ -119,6 +119,8 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case emojiSkinTone = "emoji.skinTone"
     case emojiGridColumns = "emoji.gridColumns"
     case emojiCommands = "emoji.commands"
+    case homeRoomsShowInLauncher = "homeAssistant.roomsShowInLauncher"
+    case homeLauncherDevices = "homeAssistant.launcherDevices"
     case homeAssistantCommands = "homeAssistant.commands"
     case calendarShowInLauncher = "calendar.showInLauncher"
     case calendarLauncherLimit = "calendar.launcherLimit"

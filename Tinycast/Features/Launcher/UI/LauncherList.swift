@@ -142,8 +142,8 @@ struct LauncherList: View {
         // Publication order, so rows match the flat index.
         let kinds: [AppEntry.Kind] = [
             .meeting, .application, .systemSettings, .extensionCommand, .quicklink, .appleShortcut,
-            .snippet, .systemAction, .windowLayout, .windowRoom, .windowCommand, .customCommand,
-            .quickAction, .command
+            .snippet, .systemAction, .windowLayout, .windowRoom, .homeDevice, .homeRoom, .windowCommand,
+            .customCommand, .quickAction, .command
         ]
         for kind in kinds {
             guard let group = grouped[kind], !group.isEmpty else { continue }
@@ -383,6 +383,10 @@ private struct AppRow: View {
             SlotChordReveal(slot: slot) {
                 if app.kind == .meeting {
                     MeetingEntryContent(entryID: app.id) { MeetingTiming(meeting: $0, now: $1) }
+                } else if app.kind == .homeDevice || app.kind == .homeRoom {
+                    HomeEntryState(app: app)
+                        .font(metrics.typography.rowTrailing)
+                        .foregroundStyle(.secondary)
                 } else {
                     Text(app.kindLabel)
                         .font(metrics.typography.rowTrailing)

@@ -76,9 +76,10 @@ final class TimerCoordinator {
         applyTicking()
     }
 
-    /// A mode change lands a render late, by which time the palette may have gone.
+    /// Hiding closes the screen, and the first layout of a summon lands before the palette is visible.
     func screenDidChange(to mode: PaletteMode) {
-        if mode == .timers, paletteCoordinator.isVisible { screenDidOpen() } else { screenDidClose() }
+        guard paletteCoordinator.isVisible else { return }
+        if mode == .timers { screenDidOpen() } else { screenDidClose() }
     }
 
     func copyReading(of item: TimerItem) {

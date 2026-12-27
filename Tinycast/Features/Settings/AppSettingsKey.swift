@@ -92,6 +92,8 @@ enum AppSettingsKey: String, CaseIterable {
     case cameraMirrored = "cameraMirrored"
     case cameraOutputMirrored = "cameraOutputMirrored"
     case timersShowInMenuBar = "timersShowInMenuBar"
+    case homeRoomsShowInLauncher = "homeRoomsShowInLauncher"
+    case homeLauncherDevices = "homeLauncherDevices"
     case meetingBrowser = "meetingBrowser"
     case menuBarEvents = "menuBarEvents"
     case calendarMenuBarDisplay = "calendarMenuBarDisplay"

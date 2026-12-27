@@ -616,6 +616,15 @@ final class AppSettings {
         didSet { defaults.set(cameraOutputMirrored, forKey: Key.cameraOutputMirrored.rawValue) }
     }
 
+    var homeRoomsShowInLauncher: Bool {
+        didSet { defaults.set(homeRoomsShowInLauncher, forKey: Key.homeRoomsShowInLauncher.rawValue) }
+    }
+
+    /// `HomeItemID` raw values, in the order they were chosen.
+    var homeLauncherDevices: [String] {
+        didSet { defaults.set(homeLauncherDevices, forKey: Key.homeLauncherDevices.rawValue) }
+    }
+
     var timersShowInMenuBar: Bool {
         didSet { defaults.set(timersShowInMenuBar, forKey: Key.timersShowInMenuBar.rawValue) }
     }
@@ -887,6 +896,8 @@ final class AppSettings {
         case .cameraMirrored: adopt(\.cameraMirrored, from: stored)
         case .cameraOutputMirrored: adopt(\.cameraOutputMirrored, from: stored)
         case .timersShowInMenuBar: adopt(\.timersShowInMenuBar, from: stored)
+        case .homeRoomsShowInLauncher: adopt(\.homeRoomsShowInLauncher, from: stored)
+        case .homeLauncherDevices: adopt(\.homeLauncherDevices, from: stored)
         case .meetingBrowser: adopt(\.meetingBrowserBundleID, from: stored)
         case .menuBarEvents: adopt(\.menuBarEvents, from: stored)
         case .calendarMenuBarDisplay: adopt(\.calendarMenuBarDisplay, from: stored)
@@ -1146,6 +1157,10 @@ final class AppSettings {
             defaults.object(forKey: Key.cameraMirrored.rawValue) == nil
             || defaults.bool(forKey: Key.cameraMirrored.rawValue)
         cameraOutputMirrored = defaults.bool(forKey: Key.cameraOutputMirrored.rawValue)
+        homeRoomsShowInLauncher =
+            defaults.object(forKey: Key.homeRoomsShowInLauncher.rawValue) == nil
+            || defaults.bool(forKey: Key.homeRoomsShowInLauncher.rawValue)
+        homeLauncherDevices = defaults.stringArray(forKey: Key.homeLauncherDevices.rawValue) ?? []
         timersShowInMenuBar =
             defaults.object(forKey: Key.timersShowInMenuBar.rawValue) == nil
             || defaults.bool(forKey: Key.timersShowInMenuBar.rawValue)

@@ -1,7 +1,7 @@
 import Foundation
 
 struct HomeRoom: Identifiable, Equatable, Sendable {
-    enum Kind: Equatable, Sendable {
+    enum Kind: String, Codable, Equatable, Sendable {
         case area
         /// Scenes, scripts and automations, which belong to the home more than to a room.
         case routines
@@ -37,6 +37,8 @@ struct HomeDirectory: Equatable, Sendable {
     static let routinesID = "tinycast.routines"
     static let unassignedID = "tinycast.unassigned"
 
+    /// What Home Assistant calls the home.
+    private(set) var name = ""
     private var areas: [Area] = []
     private var listings: [String: Listing] = [:]
     private var entities: [String: HomeEntity] = [:]
@@ -52,7 +54,10 @@ struct HomeDirectory: Equatable, Sendable {
     }
 
     /// The wire's own shapes: `list_for_display` abbreviates its keys to save bytes.
-    init(areas: JSONValue, devices: JSONValue, registry: JSONValue, states: JSONValue) {
+    init(
+        areas: JSONValue, devices: JSONValue, registry: JSONValue, states: JSONValue,
+        config: JSONValue = .null
+    ) {
         let areas = (areas.arrayValue ?? []).compactMap { value -> Area? in
             guard let area = value.objectValue, let id = area["area_id"]?.stringValue,
                 let name = area["name"]?.stringValue
@@ -73,6 +78,7 @@ struct HomeDirectory: Equatable, Sendable {
         }
         let entities = (states.arrayValue ?? []).compactMap(HomeEntity.init(state:))
         self.init(areas: areas, listings: listings, entities: entities)
+        name = config.objectValue?["location_name"]?.stringValue ?? ""
     }
 
     func room(id: String) -> HomeRoom? { rooms.first { $0.id == id } }

@@ -2,16 +2,31 @@ import Foundation
 
 /// Home Assistant's states and Tinycast's commands, in the user's language.
 enum HomeWording {
-    static func name(_ room: HomeRoom) -> String {
-        switch room.kind {
-        case .area: room.name
+    static func name(_ room: HomeRoom) -> String { name(room.kind, room.name) }
+
+    static func name(_ room: HomeOutline.Room) -> String { name(room.kind, room.name) }
+
+    private static func name(_ kind: HomeRoom.Kind, _ name: String) -> String {
+        switch kind {
+        case .area: name
         case .routines: String(localized: "Scenes & Automations")
         case .unassigned: String(localized: "Other Devices")
         }
     }
 
-    static func symbol(_ room: HomeRoom) -> String {
-        switch room.kind {
+    /// Where a device is: its room, and its home when there are several.
+    static func place(room: HomeRoom, home: String?) -> String {
+        [name(room), home].compactMap(\.self).joined(separator: " · ")
+    }
+
+    static func place(room: HomeOutline.Room, home: String?) -> String {
+        [name(room), home].compactMap(\.self).joined(separator: " · ")
+    }
+
+    static func symbol(_ room: HomeRoom) -> String { symbol(room.kind) }
+
+    static func symbol(_ kind: HomeRoom.Kind) -> String {
+        switch kind {
         case .area: "door.left.hand.closed"
         case .routines: "sparkles"
         case .unassigned: "square.grid.2x2.fill"
@@ -80,6 +95,12 @@ enum HomeWording {
             else { return state }
             return "\(state) · \(value(number, level, entity))"
         }
+    }
+
+    /// Name and state together, for the pill.
+    static func report(_ entity: HomeEntity) -> String {
+        let state = state(entity)
+        return state.isEmpty ? entity.name : "\(entity.name) · \(state)"
     }
 
     static func value(_ value: Double, _ level: HomeLevel, _ entity: HomeEntity) -> String {
@@ -207,6 +228,14 @@ enum HomeWording {
     }
 
     // MARK: - Failures
+
+    static func phase(_ phase: HomeStore.Phase) -> String {
+        switch phase {
+        case .connecting: String(localized: "Connecting…")
+        case .failed(let error): failure(error)
+        case .notSetUp, .ready: ""
+        }
+    }
 
     static func failure(_ error: HomeError) -> String {
         switch error {
