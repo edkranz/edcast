@@ -33,9 +33,12 @@ private struct ShutterFlash: View {
             .opacity(opacity)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onChange(of: token) {
-                guard Motion.isEnabled else { return }
-                opacity = 0.9
+            .onChange(of: token) { opacity = 0.9 }
+            .task(id: token) {
+                guard opacity > 0 else { return }
+                // Held, so it still blinks where animations are off and the fade lands at once.
+                try? await Task.sleep(for: .seconds(Theme.Duration.shutterHold))
+                guard !Task.isCancelled else { return }
                 withAnimation(.easeOut(duration: Theme.Duration.shutter)) { opacity = 0 }
             }
     }

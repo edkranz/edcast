@@ -17,7 +17,8 @@ that rides the same session and stage; its controller and footer stay in [calend
 - **One change at a time, and the last one wins.** `settle()` walks the session to whatever `target` says
   now, so two quick choices end on the last and a close during a warm-up still stops the camera.
 - **A photo leaves the palette open.** ↵ flashes the picture, saves, and reports through the HUD; one shot
-  is rarely the one you keep. The flash is skipped when animations are off.
+  is rarely the one you keep. The Take Photo button and the ⌘K row do the same. The flash says a shot was
+  taken, so with animations off it still blinks and only its fade is dropped.
 - **The screen has no rows and no search field**, so the picture itself holds the keyboard focus. Without
   a focused view SwiftUI delivers no key, and ↵ would do nothing.
 - **The preview fills the window; the photo is the whole frame.** `.resizeAspectFill` crops the preview to

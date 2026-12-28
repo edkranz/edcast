@@ -336,6 +336,7 @@ enum Theme {
         static let tooltipDelay: TimeInterval = 0.4
         static let hover: TimeInterval = 0.12
         static let shutter: TimeInterval = 0.35
+        static let shutterHold: TimeInterval = 0.08
         static let menuChevron: TimeInterval = 0.34
         static let copyFeedback: TimeInterval = 1.2
         static let chatFooter: TimeInterval = 0.12
