@@ -194,9 +194,7 @@ jobs:
 
       - name: Install the tools
         run: |
-          for tool in swiftlint xcodegen; do
-            command -v "$tool" >/dev/null || brew install --quiet "$tool"
-          done
+          command -v swiftlint >/dev/null || brew install --quiet swiftlint
 
       - name: Write the brief
         env:
@@ -224,7 +222,7 @@ jobs:
           claude_args: |
             --max-turns 250
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["done","blocked"]},"title":{"type":"string"},"body":{"type":"string"}},"required":["status","title","body"]}'
-            --allowedTools "Read,Edit,Write,Glob,Grep,TodoWrite,Bash(./.software-factory/check.sh:*),Bash(.software-factory/check.sh:*),Bash(./Scripts/lint.sh:*),Bash(./Scripts/sync-strings.sh:*),Bash(./Scripts/format.sh:*),Bash(node:*),Bash(xcodegen:*),Bash(xcodebuild:*),Bash(xcrun:*),Bash(swiftlint:*),Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(sed:*),Bash(grep:*),Bash(find:*),Bash(wc:*),Bash(sort:*),Bash(uniq:*),Bash(diff:*),Bash(jq:*),Bash(plutil:*),Bash(mkdir:*),Bash(mv:*),Bash(cp:*),Bash(rm:*),Bash(pwd),Bash(echo:*)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,TodoWrite,Bash(./.software-factory/check.sh:*),Bash(.software-factory/check.sh:*),Bash(./Scripts/lint.sh:*),Bash(./Scripts/sync-strings.sh:*),Bash(./Scripts/format.sh:*),Bash(node:*),Bash(xcodebuild:*),Bash(xcrun:*),Bash(swiftlint:*),Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(sed:*),Bash(grep:*),Bash(find:*),Bash(wc:*),Bash(sort:*),Bash(uniq:*),Bash(diff:*),Bash(jq:*),Bash(plutil:*),Bash(mkdir:*),Bash(mv:*),Bash(cp:*),Bash(rm:*),Bash(pwd),Bash(echo:*)"
 
       - name: Pack the commits and the result
         if: always()

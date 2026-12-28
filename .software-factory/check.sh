@@ -27,13 +27,6 @@ lint() {
         grep -v ': warning:' "$log" | tail -n 60
         return 1
     fi
-    # A committed project that differs from project.yml hides a file or a build phase from review.
-    cp Tinycast.xcodeproj/project.pbxproj "$DERIVED/committed.pbxproj"
-    xcodegen generate --quiet || return 1
-    if ! cmp -s Tinycast.xcodeproj/project.pbxproj "$DERIVED/committed.pbxproj"; then
-        echo "✗ Tinycast.xcodeproj was stale. It is regenerated now; commit it."
-        return 1
-    fi
     echo "✓ Lint"
 }
 

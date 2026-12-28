@@ -19,8 +19,7 @@ permissions is not yours to act on: return `blocked` and say so.
 - **repair**: the PR's branch is checked out. Fix every blocking finding and every failed check in the latest
   "Factory review" comment. Commit on top; never rewrite pushed commits.
 - **sync**: the PR's branch conflicts with `main`. Run `git merge origin/main` and resolve each conflict so that
-  `main`'s changes stay as they are and this PR's change is re-applied on top. Resolve `project.yml` first, then
-  run `xcodegen generate` in place of merging `project.pbxproj` by hand. Add no new behaviour. If both sides
+  `main`'s changes stay as they are and this PR's change is re-applied on top. Add no new behaviour. If both sides
   changed the same behaviour in incompatible ways, run `git merge --abort` and return `blocked`.
 
 ## Work
@@ -29,7 +28,8 @@ permissions is not yours to act on: return `blocked` and say so.
 2. Make the smallest change that does all of what the issue asks. Follow `AGENTS.md`: its non-negotiables,
    comment rules and the definition of done. Change no unrelated code.
 3. User-facing text: run `./Scripts/sync-strings.sh`, then translate it in all eight languages.
-4. A file added or removed: run `xcodegen generate` and commit the project.
+4. A file added or removed: Xcode finds it by its folder, so leave `Tinycast.xcodeproj` alone. Run
+   `sync-strings.sh` from step 3 when the file holds user-facing text.
 5. Fix each doc that your change made wrong. A feature that upstream does not have gets a row in `FORK.md`.
 6. Check with `./.software-factory/check.sh`:
    - `check.sh build` while you work, and `check.sh test TinycastTests/SomeSuite` for one suite.
@@ -40,7 +40,7 @@ You cannot see the app run. Reason about UI from the code and the docs, and list
 
 ## Never change
 
-`.github/`, `.software-factory/`, `Scripts/` (except `Scripts/raycast-runtime/`), `project.yml`, `Config/`,
+`.github/`, `.software-factory/`, `Scripts/`, `Config/`, `Tinycast.xcodeproj/`, `Package.swift`,
 `Info.plist`, entitlements, and `Tinycast/Features/Updates/`. They decide what is signed and what an installed
 copy trusts. If the issue truly needs one, make the change anyway and say so in the body: a guard hands the PR to
 the owner. Never change a version number; the release job sets it.

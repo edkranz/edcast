@@ -1,6 +1,6 @@
 name: Edcast checks
 
-# Lint, the generated project and every test suite, under Xcode 27. factory-review.yml calls this before a
+# Lint and every test suite, under Xcode 27. factory-review.yml calls this before a
 # merge; it also runs on a pull request opened from a branch of this repository. .software-factory/README.md
 on:
   pull_request:
@@ -23,7 +23,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
-      # Full history: the migration check compares each migration with the release tags.
+      # Full history: merging main needs the common ancestor.
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.sha }}
@@ -42,10 +42,8 @@ jobs:
 
       - name: Install the tools
         run: |
-          for tool in swiftlint xcodegen; do
-            command -v "$tool" >/dev/null || brew install --quiet "$tool"
-          done
-          swiftlint --version; xcodegen --version; node --version
+          command -v swiftlint >/dev/null || brew install --quiet swiftlint
+          swiftlint --version; node --version
 
       - name: Check
         run: |

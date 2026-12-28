@@ -17,7 +17,7 @@ issue → factory.yml ──────────────→ factory-revi
 | `factory-sweep.yml`    | the hourly retry after a Claude usage limit, and the daily start of issues over the cap  |
 | `edcast-checks.yml`    | `check.sh` on the Xcode 27 runner; also runs on your own pull requests                   |
 | `build.md`, `review.md`| the two workers' instructions                                                            |
-| `check.sh`             | lint, the generated project and every test suite                                         |
+| `check.sh`             | lint and every test suite                                                                |
 | `runner-skips.txt`     | tests that cannot pass on GitHub's virtual Mac                                           |
 | `brief.sh`             | the issue text a worker reads: yours and the factory's comments only, with screenshots   |
 | `guard.sh`             | the paths that only the owner may ship                                                   |
@@ -42,9 +42,10 @@ you pushed there goes out with it.
   fixed step pushes the commits to `factory/issue-N`.
 - **The signing secrets stay in `edcast-release.yml`.** They belong to the `release` environment, which only `main`
   can use. The guard hands a PR to the owner when it touches anything that job runs or anything that makes an update
-  trusted: `.github/`, `.software-factory/`, `Scripts/`, `project.yml`, `Config/`, `Info.plist`, entitlements and
-  `Features/Updates/`.
-- **Nothing hides in the Xcode project.** `check.sh` regenerates it from `project.yml` and fails on a difference.
+  trusted: `.github/`, `.software-factory/`, `Scripts/`, `Config/`, `Tinycast.xcodeproj/`, `Package.swift`,
+  `Info.plist`, entitlements and `Features/Updates/`.
+- **Nothing hides in the Xcode project.** A new source file needs no change there, so any change to it goes to the
+  owner.
 - **Only the reviewed commit merges**, and only after lint and every suite pass on it merged with `main`.
 - **A failed release stops the factory.** It opens a `factory:incident` issue, and nothing is built until you close it.
 - **Limits:** one build at a time, 6 a day, 2 repairs and 3 conflict merges for each PR.

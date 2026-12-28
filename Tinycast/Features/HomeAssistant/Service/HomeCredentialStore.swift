@@ -15,7 +15,7 @@ struct HomeCredentialStore: Sendable {
     }
 
     private func server(id: UUID) -> HomeServer? {
-        guard let values = try? keychain.values(for: id), let token = values["token"],
+        guard let values = try? keychain.values(for: id.uuidString), let token = values["token"],
             let address = values["address"].flatMap(HomeAddress.init)
         else { return nil }
         return HomeServer(
@@ -27,8 +27,8 @@ struct HomeCredentialStore: Sendable {
             "address": server.credentials.address.url.absoluteString, "token": server.credentials.token
         ]
         if !server.name.isEmpty { values["name"] = server.name }
-        try keychain.setValues(values, for: server.id)
+        try keychain.setValues(values, for: server.id.uuidString)
     }
 
-    func remove(id: UUID) throws { try keychain.removeSecret(for: id) }
+    func remove(id: UUID) throws { try keychain.removeSecret(for: id.uuidString) }
 }

@@ -1,6 +1,6 @@
 import AppKit
 
-/// Single owner of every long-lived manager. Wired up once from the app delegate.
+/// Composition root for the main app and Settings; each resource keeps its own owner.
 @MainActor
 @Observable
 final class AppCore {
@@ -52,7 +52,7 @@ final class AppCore {
         fileURL: AppPaths.applicationSupport().appendingPathComponent("home-rooms.json"))
     let currencyRates = CurrencyRateStore()
     let regionNumberFormat = RegionNumberFormatMonitor()
-    let calendarStore = CalendarStore()
+    let calendarStore: CalendarStore
     let meetingClock = MeetingClock()
     let updateChecker = UpdateCheckStore()
     let supportReminders: SupportReminderStore
@@ -61,6 +61,7 @@ final class AppCore {
     let pinnedEmoji = PinnedEmojiStore()
     let runningApps = RunningAppsMonitor()
     let palette = PaletteState()
+    @ObservationIgnored private(set) lazy var widgets = WidgetCoordinator(core: self)
     let fileIndexer = FileIndexer()
     @ObservationIgnored private(set) lazy var fileSearch = FileSearchSession(index: fileIndexer.index)
     let dictionary = DictionarySession()
@@ -69,8 +70,6 @@ final class AppCore {
     let activationPolicy = ActivationPolicy()
     let uninstall = UninstallSession()
     let notesStore: NotesStore
-    /// Lazy, so Settings' own process never builds the extension runtime.
-    @ObservationIgnored private(set) lazy var extensions = ExtensionManager(clipboardStore: clipboardStore)
     let chatHistory: ChatHistoryStore
     let aiChats: AIChatSurfacesState
     let aiSettings = AISettingsStore(
@@ -81,7 +80,7 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var mcp = MCPServerManager(oauth: mcpOAuth)
     let quickActionSettings = QuickActionSettingsStore()
     let customQuickActions = CustomQuickActionStore()
-    let chatPresets = ChatPresetStore()
+    let chatPresets: ChatPresetStore
     let chatGPTSubscription = ChatGPTSubscriptionManager()
     let installedAI = InstalledAIManager()
     let planUsage = PlanUsageMonitor()
@@ -92,7 +91,8 @@ final class AppCore {
 
     /// Set when a layout editor should open with Settings; the pane consumes it.
     var pendingWindowLayoutEdit: WindowLayoutEditRequest?
-    var pendingExtensionStoreInstall: ExtensionDeepLink.StoreInstall?
+    /// The extension whose page should open with Settings; the pane consumes it.
+    var pendingExtensionEdit: String?
 
     @ObservationIgnored private(set) lazy var snippetCoordinator = SnippetCoordinator(
         store: snippetsStore, listener: snippetListener, injector: textInjector,
@@ -108,8 +108,8 @@ final class AppCore {
                 title: String(localized: "Enable Dictation?"),
                 message: String(
                     localized: """
-                        Tinycast needs microphone access for dictation and Accessibility to paste into \
-                        other apps. Audio is processed on this Mac.
+                        Dictation needs microphone access. To paste into other apps, allow Tinycast \
+                        under “\(Permissions.appControlName)”. Audio is processed on this Mac.
                         """),
                 symbol: "waveform", confirmTitle: String(localized: "Continue"), tone: .neutral,
                 confirmRole: .standard)
@@ -150,7 +150,7 @@ final class AppCore {
             }))
 
     @ObservationIgnored private(set) lazy var paletteCoordinator = PaletteCoordinator(
-        palette: palette, settings: settings, appIndex: appIndex,
+        palette: palette, settings: settings, widgets: widgets, appIndex: appIndex,
         fileSearch: fileSearch, menuSearch: menuSearch, windowSwitch: windowSwitch,
         windowController: windowController)
     /// Its own window and lifecycle: neither coordinator shows or closes the other's surface.
@@ -176,9 +176,6 @@ final class AppCore {
             },
             showMessage: { [unowned self] in self.showMessage($0) }),
         core: self)
-    @ObservationIgnored private(set) lazy var extensionCoordinator = ExtensionCoordinator(
-        extensions: extensions, palette: palette, paletteCoordinator: paletteCoordinator,
-        settingsCoordinator: settingsCoordinator, settings: settings, core: self)
     @ObservationIgnored private(set) lazy var windowCommandCoordinator = WindowCommandCoordinator(
         settings: settings, paletteCoordinator: paletteCoordinator, windowMover: windowMover,
         spaceSwitcher: spaceSwitcher, customSizes: customWindowSizes)
@@ -236,7 +233,7 @@ final class AppCore {
         snippetCoordinator: snippetCoordinator, fileSearchCoordinator: fileSearchCoordinator,
         menuSearchCoordinator: menuSearchCoordinator,
         windowSwitchCoordinator: windowSwitchCoordinator,
-        notesCoordinator: notesCoordinator, extensionCoordinator: extensionCoordinator,
+        notesCoordinator: notesCoordinator,
         calendarCoordinator: calendarCoordinator,
         core: self)
     @ObservationIgnored private(set) lazy var fallbackCoordinator = FallbackCoordinator(
@@ -247,8 +244,8 @@ final class AppCore {
         appIndex: appIndex, palette: palette, windowController: windowController,
         paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var emojiCoordinator = EmojiCoordinator(
-        frequentEmoji: frequentEmoji, settings: settings, windowController: windowController,
-        paletteCoordinator: paletteCoordinator)
+        index: emojiIndex, frequentEmoji: frequentEmoji, settings: settings, appIndex: appIndex,
+        palette: palette, paletteCoordinator: paletteCoordinator)
     @ObservationIgnored private(set) lazy var calculatorCoordinator = CalculatorCoordinator(
         calcHistory: calcHistory, paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var calendarCoordinator = CalendarCoordinator(
@@ -305,6 +302,96 @@ final class AppCore {
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
         core: self)
 
+    /// Main app only: Settings reads the records through `MainAppStatus`.
+    @ObservationIgnored private(set) lazy var installedExtensions = InstalledExtensionStore()
+    @ObservationIgnored private lazy var extensionFiles = ExtensionFileAccess(
+        installed: installedExtensions,
+        confirmTrash: { [unowned self] url in
+            await dialogs.confirm(
+                title: String(localized: "Move “\(url.lastPathComponent)” to Trash?"), message: url.path,
+                symbol: "trash", tone: .danger, confirmTitle: String(localized: "Move to Trash"),
+                confirmRole: .destructive)
+        },
+        chooseApplication: { [unowned self] file, names, defaultIndex in
+            await dialogs.chooseApplication(for: file, names: names, defaultIndex: defaultIndex)
+        })
+    @ObservationIgnored private(set) lazy var extensionAuthorization = ExtensionAuthorizationManager(
+        installed: installedExtensions,
+        presentDeviceCode: { [unowned self] code, url, onCancel in
+            dialogs.presentDeviceCode(code, at: url, onCancel: onCancel)
+        }
+    ) { [weak self] id in
+        self?.extensionCoordinator.clearSnapshots(for: id)
+    }
+    @ObservationIgnored private lazy var extensionClipboard = ExtensionClipboard(
+        pasteboard: .general, directory: AppPaths.caches().appending(path: "ExtensionClipboard"))
+    /// Main app only: Settings' process reads the switches but never runs an extension.
+    @ObservationIgnored private(set) lazy var extensions: ExtensionManager = ExtensionManager(
+        installed: installedExtensions,
+        snapshots: extensionSnapshots,
+        hostCalls: ExtensionHostCallRunner(
+            closePalette: { [unowned self] in paletteCoordinator.hidePalette() },
+            openPermissionSettings: { [unowned self] in
+                paletteCoordinator.hidePalette(restoreFocus: false)
+                settingsCoordinator.showSettings(tab: .permissions)
+            },
+            openSettings: { [unowned self] in openExtensionSettings($0) },
+            launch: { [unowned self] in
+                extensionCoordinator.launch($0, arguments: $1, context: $2, inBackground: $3)
+            },
+            setSubtitle: { [unowned self] in extensionCoordinator.setSubtitle($1, for: $0) },
+            invalidateMenuBar: { [unowned self] in extensionCoordinator.invalidateMenuBarSnapshot($0) },
+            showMessage: { [unowned self] in showMessage($0) },
+            presentConfirmation: { [unowned self] title, message, destructiveLabel, onChoice in
+                dialogs.presentDestructiveConfirmation(
+                    title: title, message: message, destructiveLabel: destructiveLabel, onChoice: onChoice)
+            },
+            presentToast: { [unowned self] toast, announce, onDismiss in
+                let id = UUID()
+                messageHUD.showToast(toast, id: id, announce: announce, onDismiss: onDismiss)
+                return { [unowned self] in messageHUD.dismissToast(id) }
+            },
+            deadlines: extensionDeadlines,
+            power: extensionPower,
+            authorization: extensionAuthorization,
+            files: extensionFiles,
+            pasteTarget: { [unowned self] in paletteCoordinator.pasteTarget },
+            paste: { [unowned self] in extensionCoordinator.paste($0, into: $1) },
+            selectedText: { [unowned self] in extensionCoordinator.selectedText },
+            clipboard: extensionClipboard,
+            filePasteTarget: { [unowned self] in extensionCoordinator.filePasteTarget(for: $0, action: $1) },
+            processes: ExtensionProcessController(
+                protectedProcessIDs: { [weak self] in self?.extensions.workerProcessIdentifiers ?? [] },
+                confirm: { [unowned self] title, targets, action in
+                    await dialogs.choose(
+                        title: title, message: targets, symbol: nil, tone: .danger,
+                        options: [
+                            DialogAction(title: action, role: .destructive),
+                            DialogAction(title: String(localized: "Cancel"), role: .cancel)
+                        ],
+                        defaultIndex: 1) == 0
+                })),
+        openSettings: { [unowned self] in openExtensionSettings($0) },
+        showMessage: { [unowned self] in showMessage($0, tone: $1) })
+    /// Both processes read the launcher subtitles; only the main app writes.
+    @ObservationIgnored private(set) lazy var extensionSnapshots = ExtensionSnapshotStore(
+        readOnly: ProcessRole.current == .settings)
+    @ObservationIgnored private(set) lazy var extensionDeadlines = ExtensionDeadlineScheduler { [weak self] in
+        self?.extensionCoordinator.updateCountdowns()
+    }
+    @ObservationIgnored private(set) lazy var extensionPower: ExtensionPowerScheduler = {
+        let power = ExtensionPowerScheduler(
+            runningBundleIDs: { [runningApps] in runningApps.runningBundleIDs })
+        power.onAutomaticChange = { [weak self] in self?.extensionCoordinator.refreshPowerMenus(for: $0) }
+        runningApps.onBundleIDsChange = { [weak power] in power?.reconcile() }
+        return power
+    }()
+    /// Both processes: Settings lists the commands, and only the main app runs them.
+    @ObservationIgnored private(set) lazy var extensionCoordinator = ExtensionCoordinator(
+        settings: settings, appIndex: appIndex, palette: palette,
+        paletteCoordinator: paletteCoordinator, files: extensionFiles, quickLook: windowController.quickLook,
+        core: self)
+
     @ObservationIgnored private lazy var windowController = PaletteWindowController(core: self)
     /// Every pill shares this panel, so a later one replaces the earlier rather than stacking.
     @ObservationIgnored private lazy var pillPresenter = HUDPresenter(
@@ -333,6 +420,8 @@ final class AppCore {
         let chatHistory = ChatHistoryStore(directory: AppPaths.applicationSupport())
         self.launcherRanking = launcherRanking
         self.settings = settings
+        calendarStore = CalendarStore(settings: settings, readsEvents: ProcessRole.current == .main)
+        chatPresets = ChatPresetStore { settings.aiEnabled }
         self.chatHistory = chatHistory
         supportReminders = SupportReminderStore(settings: settings)
         aiChats = AIChatSurfacesState(history: chatHistory)
@@ -363,8 +452,6 @@ final class AppCore {
             }
 
             clipboardCoordinator.applyEnabled()
-            extensions.start(appIndex: appIndex, coordinator: extensionCoordinator)
-            extensionCoordinator.applyEnabled()
             fileSearchCoordinator.applyEnabled()
             windowSwitchCoordinator.applyEnabled()
             menuSearchCoordinator.applyEnabled()
@@ -401,9 +488,11 @@ final class AppCore {
             appleShortcutCoordinator.applyPresence()
             paletteCoordinator.onLauncherShown = { [weak self] in
                 self?.appleShortcutCoordinator.refresh()
+                self?.extensionCoordinator.refresh()
             }
             paletteCoordinator.onScreenOpening = { [weak self] mode in
                 switch mode {
+                case .launcher, .calculatorHistory: self?.currencyRates.prepareCache()
                 case .menuSearch: self?.menuSearchCoordinator.load()
                 case .switchWindows: self?.windowSwitchCoordinator.load()
                 case .rooms, .roomWindows: self?.roomCoordinator.load()
@@ -419,8 +508,9 @@ final class AppCore {
             homeCoordinator.start()
             updateCoordinator.applyEnabled()
             calendarCoordinator.applyEnabled()
-            Task { await emojiIndex.load(languages: SystemLanguages.preferred) }
-            currencyRates.start()
+            if settings.extensionsEnabled { extensionCoordinator.applySettings() }
+            extensionClipboard.startCleanup()
+            emojiCoordinator.applyEnabled()
             updateChecker.onUpdateAvailable = { [weak self] in self?.updateCoordinator.offer($0) }
             updateCoordinator.applyAutomaticChecking()
             supportReminders.onDue = { [weak self] in self?.supportCoordinator.presentIfDue() }
@@ -460,14 +550,9 @@ final class AppCore {
             hotKeys.onRunAppleShortcut = { [weak self] id in
                 self?.appleShortcutCoordinator.run(id: id)
             }
+            hotKeys.onRunExtensionCommand = { [weak self] id in self?.extensionCoordinator.run(id) }
             hotKeys.onExpandSnippet = { [weak self] id in
                 self?.snippetCoordinator.expandSnippetFromHotKey(id: id)
-            }
-            hotKeys.onRunExtensionCommand = { [weak self] entryID in
-                self?.extensionCoordinator.runExtensionCommand(entryID: entryID)
-            }
-            extensions.onDidUninstall = { [weak self] entryIDs in
-                self?.extensionCoordinator.removeExtensionReferences(entryIDs: entryIDs)
             }
             appIndex.onScan = { [weak self] in
                 guard let self else { return }
@@ -520,7 +605,9 @@ final class AppCore {
         else { return terminate() }
         load()
         chatPresets.load()
-        if settings.calendarEnabled { calendarStore.start() }
+        track({ _ = $0.aiEnabled }, reproject: { $0.chatPresets.load() })
+        calendarStore.applyEnabled()
+        track({ _ = $0.calendarEnabled }, reproject: { $0.calendarStore.applyEnabled() })
         track({ _ = $0.snippetsEnabled }, reproject: { $0.applySnippetsStoreEnabled() })
         let mainApp = MainAppLink(link: link, mirror: makeSharedStateMirror, core: self)
         self.mainApp = mainApp
@@ -533,6 +620,7 @@ final class AppCore {
 
     /// Stops only what Settings' process started for its panes; the main app's engines are its own.
     func prepareSettingsForTermination() {
+        calendarStore.stop()
         snippetsStore.stop()
         chatGPTSubscription.stop()
         installedAI.stop()
@@ -567,11 +655,11 @@ final class AppCore {
     private func loadHotKeys() {
         hotKeys.load(
             customCommandIDs: Set(customCommands.commands.map(\.id)),
-            quicklinkIDs: Set(quicklinks.quicklinks.map(\.id)),
+            quicklinkIDs: quicklinks.isAvailable ? Set(quicklinks.quicklinks.map(\.id)) : nil,
             windowLayoutIDs: Set(windowLayouts.layouts.map(\.id)),
             windowRoomIDs: Set(rooms.rooms.map(\.id)),
             customWindowSizeIDs: Set(customWindowSizes.sizes.map(\.id)),
-            quickActionIDs: Set(customQuickActions.actions.map(\.id)))
+            quickActionIDs: customQuickActions.isAvailable ? Set(customQuickActions.actions.map(\.id)) : nil)
     }
 
     private func reportInstall(_ report: UpdateCheckStore.InstallReport?) {
@@ -611,21 +699,8 @@ final class AppCore {
             pendingURLs?.append(url)
             return
         }
-        if deepLinkCoordinator.handles(url) {
-            deepLinkCoordinator.open(url)
-            return
-        }
-        guard ExtensionDeepLink.claims(url) else { return }
-        guard let route = ExtensionDeepLink.route(url: url) else {
-            paletteCoordinator.showPalette(mode: .launcher, restoreAnyMode: true)
-            return
-        }
-        switch route {
-        case .command(let link):
-            extensionCoordinator.runDeepLink(link)
-        case .storeInstall(let install):
-            extensionCoordinator.showStoreInstall(install)
-        }
+        guard deepLinkCoordinator.handles(url) else { return }
+        deepLinkCoordinator.open(url)
     }
 
     func allowsHotKeyAction(_ action: HotKeyAction) -> Bool {
@@ -641,7 +716,7 @@ final class AppCore {
         // Snippets load after `start()`; observing `snippets` re-registers them once they arrive.
         case .snippet(let id):
             return settings.snippetsEnabled && snippetsStore.record(id: id)?.snippet.isEnabled == true
-        case .quickAction: return settings.quickActionsEnabled
+        case .quickAction: return settings.quickActionsEnabled && customQuickActions.isAvailable
         case .quicklink(let id):
             return settings.quicklinksEnabled && quicklinks.quicklink(id: id)?.isEnabled == true
         case .appleShortcut: return settings.appleShortcutsEnabled
@@ -672,10 +747,10 @@ final class AppCore {
             return customWindowSizes.size(id: id)?.name
         case .appleShortcut(let id):
             return appleShortcutCoordinator.name(of: id)
+        case .extensionCommand(let id):
+            return extensionCoordinator.name(of: id)
         case .snippet(let id):
             return snippetsStore.record(id: id)?.snippet.name
-        case .extensionCommand(let entryID):
-            return appIndex.apps.first { $0.kind == .extensionCommand && $0.id == entryID }?.name
         case .togglePalette, .dictation, .command, .systemAction, .windowCommand:
             return nil
         }
@@ -738,8 +813,10 @@ final class AppCore {
         settingsFile?.flush()
         cloudSyncCoordinator.flush()
         clipboardTextIndexer?.stop()
+        emojiIndex.stop()
         // Caps Lock first: its remap is the one teardown that outlives the process.
         hyperKey.prepareForTermination()
+        extensionPower.stop()
         windowLayoutCoordinator.prepareForTermination()
         roomCoordinator.prepareForTermination()
         inputSourceSwitcher.endSession()
@@ -871,6 +948,7 @@ final class AppCore {
             { _ = $0.clipboardEnabled }, reproject: { $0.clipboardCoordinator.applyEnabled() })
         track(
             { _ = $0.clipboardTextSearchEnabled }, reproject: { $0.applyClipboardTextSearch() })
+        track({ _ = $0.emojiEnabled }, reproject: { $0.emojiCoordinator.applyEnabled() })
         track({ _ = $0.fileSearchEnabled }, reproject: { $0.fileSearchCoordinator.applyEnabled() })
         track(
             { _ = $0.fileSearchShowInLauncher },
@@ -887,6 +965,11 @@ final class AppCore {
             { _ = $0.notesShowsInMenuBar }, reproject: { $0.notesCoordinator.applyMenuBarItem() })
         track({ _ = $0.aiEnabled }, reproject: { $0.aiChatCoordinator.applyEnabled() })
         track({ _ = $0.aiEnabled }, reproject: { $0.planUsageCoordinator.applyEnabled() })
+        track({ _ = $0.widgetLayout }) { core in
+            core.extensionCoordinator.applyWidgets()
+            core.widgets.layoutChanged()
+            core.planUsageCoordinator.applyEnabled()
+        }
         track(
             aiSettings, { _ = $0.usageMenuBarEnabled },
             reproject: { $0.planUsageCoordinator.applyEnabled() })
@@ -909,9 +992,7 @@ final class AppCore {
                 _ = $0.calendarShowInLauncher
                 _ = $0.calendarLauncherLimit
             }, reproject: { $0.calendarCoordinator.publishEntries() })
-        track(
-            { _ = $0.calendarSpan },
-            reproject: { $0.calendarCoordinator.applySpan() })
+        track({ _ = $0.calendarSpan }, reproject: { $0.calendarStore.reload() })
         track(
             {
                 _ = $0.autoJoinMeetings
@@ -954,12 +1035,22 @@ final class AppCore {
         track(
             aiSettings, { _ = $0.enabledInstalledProviders },
             reproject: { _ = $0.applyInstalledAILifecycle() })
-        track({ _ = $0.extensionsEnabled }, reproject: { $0.extensionCoordinator.applyEnabled() })
-        track(
-            { _ = $0.extensionsShowInLauncher },
-            reproject: { $0.extensionCoordinator.applyExtensionsLauncherPresence() })
         track({ _ = $0.notesFolder }, reproject: { $0.applyNotesFolder() })
+        track(
+            extensionCoordinator, { _ = $0.listingKey },
+            reproject: { $0.extensionCoordinator.applySettings() })
+        track(
+            installedExtensions, { _ = $0.records },
+            reproject: { $0.extensionCoordinator.applyBackground() })
+        track(
+            extensionCoordinator, { _ = $0.bundles },
+            reproject: { $0.extensionCoordinator.applyBackground() })
         trackChatRoute()
+    }
+
+    private func openExtensionSettings(_ extensionID: String) {
+        paletteCoordinator.hidePalette(restoreFocus: false)
+        settingsCoordinator.showSettings(tab: .extensions, handoff: .editExtension(id: extensionID))
     }
 
     /// `.system` resolves to `nil`, so AppKit follows macOS with nothing polling.
@@ -1134,7 +1225,7 @@ final class AppCore {
     var currentActivity: UpdateActivity {
         UpdateActivity(
             isExpandingSnippet: textInjector.isDelivering,
-            isRunningExtension: extensions.running != nil,
+
             isUninstalling: uninstall.isTrashing,
             isRecordingHotKey: hotKeys.recordingAction != nil,
             isShowingDialog: isShowingDialog,

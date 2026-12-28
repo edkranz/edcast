@@ -6,6 +6,6 @@ BASE="${1:?usage: guard.sh <base> <head>}" HEAD_SHA="${2:?usage: guard.sh <base>
 
 # Everything the release job runs while it holds the signing secrets, and what makes an update trusted.
 git diff --name-only --no-renames "$BASE" "$HEAD_SHA" -- \
-    .github .software-factory Scripts ':(exclude)Scripts/raycast-runtime' project.yml Config \
+    .github .software-factory Scripts Config Tinycast.xcodeproj ':(glob)**/Package.swift' \
     ':(glob)**/*.entitlements' ':(glob)**/Info.plist' \
     ':(glob)Tinycast/Features/Updates/**'
