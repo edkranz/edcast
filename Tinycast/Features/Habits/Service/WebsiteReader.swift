@@ -12,11 +12,15 @@ enum WebsiteReader {
     static func site(pid: pid_t) -> String? {
         let application = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(application, messagingTimeout)
-        // Chromium builds its tree only once asked.
-        AXUIElementSetAttributeValue(application, "AXManualAccessibility" as CFString, kCFBooleanTrue)
         guard let window = element(application, kAXFocusedWindowAttribute),
             !WebsitePolicy.isPrivate(title: string(window, kAXTitleAttribute) ?? "")
         else { return nil }
+        // Most browsers name the page on its window, which spares searching for it.
+        if let address = string(window, kAXDocumentAttribute) {
+            return URL(string: address).flatMap(WebsitePolicy.site)
+        }
+        // Chromium builds its tree only once something asks the app for its role.
+        _ = string(application, kAXRoleAttribute)
         let deadline = ContinuousClock.now.advanced(by: budget)
         let focused = element(application, kAXFocusedUIElementAttribute)
         let page = page(around: focused, deadline) ?? page(in: window, deadline)
