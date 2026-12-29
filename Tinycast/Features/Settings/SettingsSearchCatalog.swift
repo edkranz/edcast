@@ -209,7 +209,7 @@ enum SettingsSearchCatalog {
             keywords: ["suggestions", "habits", "learn", "context", "smart", "next"]),
         .init(
             .generalPredictions, "Use websites and badges",
-            keywords: ["accessibility", "browser", "unread", "privacy", "context", "suggestions"]),
+            keywords: ["browser", "unread", "dock", "privacy", "context", "suggestions"]),
         .init(
             .generalPredictions, "Learned habits",
             keywords: ["clear", "delete", "history", "privacy", "accuracy", "suggestions"]),
