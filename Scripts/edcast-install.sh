@@ -24,7 +24,7 @@ if ! security find-identity -v -p codesigning | grep -Fq "\"$IDENTITY\""; then
 fi
 
 VERSION="${1:-$(gh release view --repo edkranz/edcast --json tagName --jq '.tagName | ltrimstr("v")' 2>/dev/null ||
-    sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)}"
+    sed -n 's/^.*MARKETING_VERSION = \(.*\);/\1/p' Tinycast.xcodeproj/project.pbxproj | sort -V | tail -n1)}"
 BUILD="$(date +%Y%m%d%H%M)"
 
 echo "▸ Building Edcast $VERSION with $(xcodebuild -version | head -n1)…"

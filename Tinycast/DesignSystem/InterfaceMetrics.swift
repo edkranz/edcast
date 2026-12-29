@@ -55,13 +55,15 @@ struct InterfaceMetrics: Equatable, Sendable {
         var card: CGFloat { scaledPoints(Theme.Radius.card, scale) }
         var codeBlock: CGFloat { scaledPoints(Theme.Radius.codeBlock, scale) }
         var keyCap: CGFloat { scaledPoints(Theme.Radius.keyCap, scale) }
-        var tooltip: CGFloat { scaledPoints(Theme.Radius.tooltip, scale) }
     }
 
     struct Size: Equatable, Sendable {
         let scale: CGFloat
 
         var panelWidth: CGFloat { scaledPoints(Theme.Size.panelWidth, scale) }
+        var extensionPreviewPaneMinimumWidth: CGFloat {
+            scaledPoints(Theme.Size.extensionPreviewPaneMinimumWidth, scale)
+        }
         var panelHeight: CGFloat { scaledPoints(Theme.Size.panelHeight, scale) }
         var headerHeight: CGFloat { scaledPoints(Theme.Size.headerHeight, scale) }
         var headerIconSlot: CGFloat { scaledPoints(Theme.Size.headerIconSlot, scale) }
@@ -69,6 +71,7 @@ struct InterfaceMetrics: Equatable, Sendable {
         var headerPadding: CGFloat { scaledPoints(Theme.Size.headerPadding, scale) }
         /// Derived, not scaled: the compact bar must stay exactly the header in symmetric slack.
         var compactHeight: CGFloat { headerHeight + headerPadding * 2 }
+        var widgetRowHeight: CGFloat { scaledPoints(Theme.Size.widgetRowHeight, scale) }
         var bottomBarHeight: CGFloat { scaledPoints(Theme.Size.bottomBarHeight, scale) }
         var textAreaUnit: CGFloat { scaledPoints(Theme.Size.textAreaUnit, scale) }
         var barButtonHeight: CGFloat { scaledPoints(Theme.Size.barButtonHeight, scale) }
@@ -105,6 +108,7 @@ struct InterfaceMetrics: Equatable, Sendable {
         var clipboardMediaHeight: CGFloat { scaledPoints(Theme.Size.clipboardMediaHeight, scale) }
         var clipboardPreviewPixel: CGFloat { scaledPoints(Theme.Size.clipboardPreviewPixel, scale) }
         var emojiGridInset: CGFloat { scaledPoints(Theme.Size.emojiGridInset, scale) }
+        var extensionGridCellMaxHeight: CGFloat { scaledPoints(Theme.Size.extensionGridCellMaxHeight, scale) }
         var emojiCell: CGFloat { scaledPoints(Theme.Size.emojiCell, scale) }
 
         var markdownListMarker: CGFloat { scaledPoints(Theme.Size.markdownListMarker, scale) }
@@ -148,21 +152,15 @@ struct InterfaceMetrics: Equatable, Sendable {
         let scale: CGFloat
 
         var searchFieldSize: CGFloat { scaledPoints(Theme.Typography.searchFieldSize, scale) }
-        var searchField: Font {
-            scale == 1
-                ? Theme.Typography.searchField
-                : .system(size: searchFieldSize, weight: .regular)
-        }
-        var searchFieldCode: Font {
-            scale == 1
-                ? Theme.Typography.searchFieldCode
-                : .system(size: searchFieldSize, weight: .regular, design: .monospaced)
-        }
-        /// Isolated because `Theme`'s twin is, not because resolving a font needs main.
         @MainActor var searchFieldNSFont: NSFont {
             scale == 1
                 ? Theme.Typography.searchFieldNSFont
                 : NSFont.systemFont(ofSize: searchFieldSize, weight: .regular)
+        }
+        @MainActor var searchFieldCodeNSFont: NSFont {
+            scale == 1
+                ? Theme.Typography.searchFieldCodeNSFont
+                : NSFont.monospacedSystemFont(ofSize: searchFieldSize, weight: .regular)
         }
         var headerIcon: Font {
             scale == 1
@@ -192,7 +190,6 @@ struct InterfaceMetrics: Equatable, Sendable {
         @MainActor var chipNSFont: NSFont { scale == 1 ? Theme.Typography.chipNSFont : nsFont(.callout) }
         var disclosure: Font { font(Theme.Typography.disclosure, .caption1, .semibold) }
         var menuRow: Font { font(Theme.Typography.menuRow, .body) }
-        var menuShortcut: Font { font(Theme.Typography.menuShortcut, .callout) }
         var menuIcon: Font { font(Theme.Typography.menuIcon, .body) }
 
         /// The AppKit twin of a text style, for text an `NSTextView` draws beside SwiftUI's own.

@@ -12,10 +12,10 @@ module and the type names stay as upstream has them.
 
 | Fact                 | Edcast                                       | Where                                         |
 | -------------------- | -------------------------------------------- | --------------------------------------------- |
-| App name             | `Edcast.app` (`Edcast Beta.app` for beta)    | `project.yml`, `edcast-release.yml`           |
-| Bundle ID            | `au.kranz.edcast`, `.beta`, `.dev`           | `project.yml`, `ReleaseChannel.swift`         |
-| URL scheme           | `edcast://` (`edcast-dev://` for Debug)      | `project.yml`, `ExtensionDeepLink.swift`      |
-| Settings file        | `~/.config/edcast/settings.json`             | `AppPaths.swift`                              |
+| App name             | `Edcast.app` (`Edcast Beta.app` for beta)    | `project.pbxproj`, `edcast-release.yml`       |
+| Bundle ID            | `au.kranz.edcast`, `.beta`, `.dev`           | `project.pbxproj`, `ReleaseChannel.swift`     |
+| URL scheme           | `edcast://` (`edcast-dev://` for Debug)      | `TINYCAST_URL_SCHEME` in `project.pbxproj`    |
+| Settings file        | `~/.config/edcast/settings.json`             | `Platform/Files/AppPaths.swift`               |
 | Update feed          | releases of `edkranz/edcast`                 | `ReleaseFeed.swift`                           |
 | Update key           | Edcast's own Ed25519 key                     | `TinycastUpdatePublicKey` in `Info.plist`     |
 | Signing              | `Developer ID Application: Edward Kranz (G7M3U84J7A)` | `edcast-release.yml`, `edcast-install.sh` |
@@ -45,10 +45,14 @@ are not changed.
 | Launcher animations, their speed, opening position   | `Palette/PaletteAnimation.swift`, `PaletteWarp.swift`, `PaletteTransition.swift`, `PaletteOpeningPosition.swift` | [palette.md](docs/features/palette.md) |
 | Corner rounding                                      | `Palette/PaletteCornerRadius.swift`, `DesignSystem/PillShape.swift` | [ui.md](docs/ui.md)                |
 
-**The app does not contact Tinycast's servers.** The update check asks GitHub for the releases of
+**The app does not contact Tinycast's servers on its own.** The update check asks GitHub for the releases of
 `edkranz/edcast`. Exchange rates come straight from the public daily table
 (`latest.currency-api.pages.dev`, then jsDelivr) and not through `tinycast.dev`. The Changelog menu item
 opens Edcast's releases page.
+
+The one exception is upstream's Flight Tracker widget, which asks `tinycast.dev` for a flight's status. It is
+off until you add the widget and type a flight number, it sends only that number, and its settings pane
+says so.
 
 The Debug app keeps the name `Tinycast Dev`, so the VS Code tasks and the test host stay as upstream
 has them.
@@ -65,18 +69,26 @@ changes. GitHub's **Sync fork → Update branch** button is safe when there are 
 
 The fork edits a small number of lines, so conflicts are rare. They can occur only in these places:
 
-- **`Tinycast.xcodeproj/project.pbxproj`**: do not resolve this file by hand. Resolve
-  `project.yml` first, then run `xcodegen generate` and `git add Tinycast.xcodeproj`.
-- **`project.yml`**: keep upstream's change and the fork's identity lines.
+- **`Tinycast.xcodeproj/project.pbxproj`**: take upstream's file, then put back the fork's part: the
+  bundle IDs, `TINYCAST_PRODUCT_NAME`, `TINYCAST_URL_SCHEME` and `TINYCAST_BRAND_NAME` in the app's Debug
+  and Release settings, the helpers' bundle IDs, and the **Apply brand** build phase after **Embed
+  Dependencies**. Leave the `EndToEnd` configuration as upstream has it. Source files are found by folder,
+  so a file that either side adds needs no change here.
 - **The Swift lines in the table above**: keep the Edcast value.
-- **`Localizable.xcstrings`**: keep both sides' strings, then run `./Scripts/sync-strings.sh`.
-- **`CurrencyFeed.swift` and `CurrencyRateStore.swift`**: keep the fork's version.
+- **`Localizable.xcstrings`**: keep both sides' strings, then run `./Scripts/sync-strings.sh`. Put back a
+  string that upstream deleted if the fork still uses it. If both sides added the same English text
+  with different meanings, give the fork's one its own key, as `home-sensor-clear` has.
+- **`CurrencyFeed.swift` and `CurrencyRateStore.swift`**: keep upstream's store, with the fork's two
+  endpoints and its decoder for the public table. The feed is in `Packages/CalculatorEngine`.
 - **The camera feature and `PaletteWindowController.swift`**: keep the fork's version, then apply
   upstream's fixes by hand.
 - **New "Tinycast" identifiers from upstream**: after a merge, run
   `git diff ORIG_HEAD -- Tinycast | grep -n 'abueammar\|abue-ammar'`. If upstream added a new
   hard-coded bundle ID or repository that has an effect on behavior, point it at Edcast. The
-  `?? "com.abueammar.tinycast"` fallbacks are never used, so leave them.
+  `?? "com.abueammar.tinycast"` fallbacks are never used, so leave them. Leave the
+  `com.abueammar.tinycast.ext.` prefix too: it names extensions that upstream signs.
+- **Files that merge without a conflict**: git can't see that upstream renamed something the fork calls.
+  Build the app and the tests before you commit.
 
 Upstream's `.github/workflows/release.yml` is not changed in the fork, and the fork does not use it.
 The website and GitLab-mirror workflows check that the repository is upstream's, so they do nothing

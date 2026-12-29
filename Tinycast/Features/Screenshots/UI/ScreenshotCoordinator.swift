@@ -70,10 +70,10 @@ final class ScreenshotCoordinator {
 
     /// Into whichever app the palette was summoned over, which is what the row's title names.
     func paste(_ shot: Screenshot) {
-        let previous = windowController.previousApp
+        let previous = windowController.previousTarget
         paletteCoordinator.hidePalette(restoreFocus: false)
         guard ScreenshotPasteboard.write(shot) else { return reportMissing(shot) }
-        Paster.pasteBoard(into: previous)
+        Paster.pasteContents(into: previous)
     }
 
     func open(_ shot: Screenshot) {
@@ -118,7 +118,7 @@ final class ScreenshotCoordinator {
         textTask = Task {
             do {
                 let text = try await ClipboardTextWorker.extract(
-                    at: shot.url, isPDF: false, executable: ClipboardTextWorker.executable)
+                    at: shot.url, isPDF: false, executable: HelperExecutable.clipboard)
                 guard !text.isEmpty else {
                     return core.showMessage(String(localized: "No text found"), tone: .neutral)
                 }

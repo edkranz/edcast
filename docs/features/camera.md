@@ -45,15 +45,15 @@ that rides the same session and stage; its controller and footer stay in [calend
 
 | Piece                           | Holds                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------- |
-| `Model/CameraResolution.swift`  | a picture size, a camera as a plain value, and which size it films at     |
-| `Service/CameraSession.swift`   | access, start/switch/stop, the photo, and the box                         |
-| `Service/PhotoLibrary.swift`    | add-only Photos access, and the save                                      |
-| `UI/CameraCoordinator.swift`    | the screen's lifecycle, the chosen camera and size, taking a photo        |
-| `UI/CameraScreen.swift`         | the `PaletteScreen`: ↵ and the ⌘K menu                                    |
-| `UI/CameraView.swift`           | the full-window picture and the flash                                     |
-| `UI/CameraStage.swift`          | the shared stage: the hosted preview layer, or why there is no video      |
-| `UI/CameraPanel.swift`          | Calendar's borderless panel: ↵, Esc, click-away, cursor-screen centring   |
-| `UI/CameraButton.swift`         | Calendar's footer button: `ModalActionButtonStyle` plus a key-cap tooltip |
+| `CameraResolution.swift`  | a picture size, a camera as a plain value, and which size it films at     |
+| `CameraSession.swift`   | access, start/switch/stop, the photo, and the box                         |
+| `PhotoLibrary.swift`    | add-only Photos access, and the save                                      |
+| `CameraCoordinator.swift`    | the screen's lifecycle, the chosen camera and size, taking a photo        |
+| `CameraScreen.swift`         | the `PaletteScreen`: ↵ and the ⌘K menu                                    |
+| `CameraView.swift`           | the full-window picture and the flash                                     |
+| `CameraStage.swift`          | the shared stage: the hosted preview layer, or why there is no video      |
+| `CameraPanel.swift`          | Calendar's borderless panel: ↵, Esc, click-away, cursor-screen centring   |
+| `CameraButton.swift`         | Calendar's footer button: `ModalActionButtonStyle` plus a key-cap tooltip |
 
 `Purpose` is the session's one knob. `.preview` is the cheap one Calendar takes: a `.medium` preset
 and no output. `.capture` raises the preset to `.photo` and adds an `AVCapturePhotoOutput`, which is

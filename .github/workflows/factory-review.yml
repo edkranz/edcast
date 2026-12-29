@@ -83,7 +83,7 @@ jobs:
           protected=$(./.software-factory/guard.sh "$base" "$SHA")
           { echo "protected<<EOF"; echo "$protected"; echo "EOF"; } >> "$GITHUB_OUTPUT"
           # Docs and tests alone change nothing in the app, so they ship with the next release.
-          app=$(git diff --name-only "$base" "$SHA" -- Tinycast project.yml Config Scripts)
+          app=$(git diff --name-only "$base" "$SHA" -- Tinycast Packages Helpers Tinycast.xcodeproj Config Scripts)
           if [[ -n "$app" ]]; then echo "releasable=true"; else echo "releasable=false"; fi >> "$GITHUB_OUTPUT"
 
   check:

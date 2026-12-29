@@ -10,7 +10,7 @@ struct AppIconView: View {
     @State private var loaded: Loaded?
 
     private struct Key: Hashable {
-        let icon: String
+        let icon: AppEntry.IconKey
         let size: IconSize?
     }
 
@@ -20,11 +20,11 @@ struct AppIconView: View {
     }
 
     var body: some View {
-        if case .tile(let symbol, let tint) = app.iconSource {
-            IconTile(symbol: symbol, tint: tint, extent: IconCache.appIconBody)
+        if case .tile(let icon) = app.iconSource {
+            IconTile(icon, extent: IconCache.appIconBody)
         } else {
             let size = pointSize.map { IconSize(points: $0, scale: displayScale) }
-            // Keyed on the icon, not the entry: re-skinning an extension leaves `id` untouched.
+            // Keyed on the icon, not the entry: a new icon on disk leaves `id` untouched.
             let request = IconRequest(Key(icon: app.iconKey, size: size))
             let warm = IconCache.cached(app.iconSource, fileURL: app.url, size: size)
             let image = warm ?? (loaded?.request == request ? loaded?.image : nil)

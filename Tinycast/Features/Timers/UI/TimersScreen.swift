@@ -155,8 +155,8 @@ struct TimersScreen: PaletteScreen {
         }
         items += [
             PopoverMenuItem(
-                title: String(localized: "Copy Time"), systemImage: "doc.on.doc", startsSection: true,
-                shortcut: "⌥⌘C"
+                title: String(localized: "timer-copy-time", defaultValue: "Copy Time"),
+                systemImage: "doc.on.doc", startsSection: true, shortcut: "⌥⌘C"
             ) { coordinator.copyReading(of: item) },
             PopoverMenuItem(
                 title: String(localized: "Delete"), systemImage: "trash", startsSection: true,

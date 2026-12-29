@@ -114,7 +114,11 @@ enum HomeWording {
         switch entity.deviceClass {
         case "door", "window", "garage_door", "opening": word(entity.isActive ? "open" : "closed")
         case "motion", "occupancy", "presence", "smoke", "gas", "moisture", "sound", "vibration":
-            if entity.isActive { String(localized: "Detected") } else { String(localized: "Clear") }
+            if entity.isActive {
+                String(localized: "Detected")
+            } else {
+                String(localized: "home-sensor-clear", defaultValue: "Clear")
+            }
         case "lock": word(entity.isActive ? "unlocked" : "locked")
         default: word(entity.state)
         }

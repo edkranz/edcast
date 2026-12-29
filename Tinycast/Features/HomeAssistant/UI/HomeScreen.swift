@@ -252,7 +252,7 @@ struct HomeScreen: PaletteScreen {
         return index
     }
 
-    private var empty: EmptyResults {
+    private var empty: EmptyResults<Image> {
         switch phase {
         case .notSetUp:
             EmptyResults(
