@@ -40,8 +40,6 @@ struct HabitModel: Sendable {
         /// Unnormalized log probability.
         let value: Double
         let probability: Double
-        /// The signal that argued hardest for this item, when one clearly did.
-        let reason: Signal?
     }
 
     private struct Reading {
@@ -77,8 +75,6 @@ struct HabitModel: Sendable {
     private static let learningRate = 0.03
     private static let trustPull = 0.002
     private static let liftRange = -2.5...3.5
-    /// Enough of a push (in log odds) to name as the reason.
-    private static let reasonThreshold = 0.7
 
     private(set) var trust: [Signal: Double]
     private var epoch: Date?
@@ -194,18 +190,9 @@ struct HabitModel: Sendable {
         let probabilities = Self.softmax(values)
         return candidates.indices.map { index in
             Score(
-                item: candidates[index], value: values[index], probability: probabilities[index],
-                reason: reason(at: index, lifts: lifts))
+                item: candidates[index], value: values[index], probability: probabilities[index])
         }
         .sorted { $0.value != $1.value ? $0.value > $1.value : $0.item < $1.item }
-    }
-
-    private func reason(at index: Int, lifts: [Signal: [Double]]) -> Signal? {
-        let pushes = lifts.map { signal, lift in (signal, (trust[signal] ?? 0) * lift[index]) }
-        guard let best = pushes.max(by: { ($0.1, $1.0.rawValue) < ($1.1, $0.0.rawValue) }),
-            best.1 >= Self.reasonThreshold
-        else { return nil }
-        return best.0
     }
 
     private func values(

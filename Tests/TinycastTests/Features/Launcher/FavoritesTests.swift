@@ -20,6 +20,14 @@ extension LauncherSuite {
             #expect(FavoriteSlots.reachable(favorites: 0, results: 12, queryIsEmpty: true) == 0)
         }
 
+        @Test func smartSuggestionsTakeTheFirstSlotsWhileTheListShowsThem() {
+            #expect(FavoriteSlots.predictions(2, isListVisible: true) == 2)
+            #expect(FavoriteSlots.predictions(2, isListVisible: false) == 0)
+            let slots = FavoriteSlots.reachable(predictions: 2, favorites: 3, results: 12, queryIsEmpty: true)
+            #expect(slots == 5)
+            #expect(FavoriteSlots.reachable(predictions: 2, favorites: 9, results: 0, queryIsEmpty: true) == 10)
+        }
+
         @Test func aTypedQueryNumbersTheFirstTenResults() {
             #expect(FavoriteSlots.reachable(favorites: 3, results: 4, queryIsEmpty: false) == 4)
             #expect(FavoriteSlots.reachable(favorites: 0, results: 25, queryIsEmpty: false) == 10)

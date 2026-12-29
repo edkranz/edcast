@@ -148,7 +148,7 @@ extension HabitsSuite {
             let shown = manager.picks
             #expect(shown.count == HabitLearner.pickCount)
             for _ in 0..<5 { manager.launched("app3") }
-            manager.forget(try #require(shown.first).item)
+            manager.forget(try #require(shown.first))
             await manager.flush()
             #expect(manager.picks == shown)
         }

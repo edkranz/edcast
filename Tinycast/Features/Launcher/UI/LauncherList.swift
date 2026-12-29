@@ -8,9 +8,9 @@ struct LauncherList: View {
     let results: [AppEntry]
     /// The flat row id the screen has selected, not an entry id: a fallback can repeat a result.
     let selectedRowID: String?
-    let predictions: [Prediction]
+    let predictions: [AppEntry]
     let favorites: [FavoritesStore.Item]
-    /// True once something is typed: the first ten results carry ⌘1…⌘0 instead of the favorites.
+    /// True once something is typed: the first ten results carry ⌘1…⌘0 instead of the pinned rows.
     let numbersResults: Bool
     let meetingCount: Int
     let suggestionCount: Int
@@ -36,12 +36,6 @@ struct LauncherList: View {
     /// The `Use "…" with` section, always last; nil when nothing is typed.
     var fallbacks: FallbackSection?
     @Environment(RunningAppsMonitor.self) private var runningApps
-
-    struct Prediction {
-        let entry: AppEntry
-        /// Why it is here; nil when it is only a usual favorite.
-        let reason: String?
-    }
 
     /// What the fallback section draws and where its rows go, addressed by position.
     struct FallbackSection {
@@ -90,7 +84,7 @@ struct LauncherList: View {
         case fallbackHeader(String)
         case card(LeadCard)
         case app(AppEntry)
-        case prediction(Prediction, index: Int)
+        case prediction(AppEntry, index: Int)
         case favorite(FavoritesStore.Item, index: Int)
         case file(FileSearchResult, index: Int)
         case fallback(AppEntry, index: Int)
@@ -101,7 +95,7 @@ struct LauncherList: View {
             case .card(let card): return card.rowID
             case .app(let app): return app.id
             case .prediction(let prediction, _):
-                return LauncherScreen.Row.predictionID(prediction.entry)
+                return LauncherScreen.Row.predictionID(prediction)
             case .favorite(let favorite, _): return favorite.id
             case .file(let result, _): return "file-" + result.id
             case .fallback(let app, _): return "fallback-" + app.id
@@ -112,7 +106,7 @@ struct LauncherList: View {
     private var firstRowSelected: Bool {
         if selectedWidget != nil { return true }
         if card != nil { return cardSelected }
-        let predicted = predictions.first.map { LauncherScreen.Row.predictionID($0.entry) }
+        let predicted = predictions.first.map(LauncherScreen.Row.predictionID)
         return selectedRowID != nil
             && selectedRowID == (predicted ?? favorites.first?.id ?? results.first?.id)
     }
@@ -248,13 +242,13 @@ struct LauncherList: View {
                                     .selectionFrame(app.id == selectedRowID)
                                 case .prediction(let prediction, let index):
                                     AppRow(
-                                        app: prediction.entry,
+                                        app: prediction,
                                         selected: row.id == selectedRowID,
-                                        running: runningApps.isRunning(prediction.entry),
-                                        slot: nil, note: prediction.reason
+                                        running: runningApps.isRunning(prediction),
+                                        slot: FavoriteSlots.digit(at: index)
                                     )
                                     .contentShape(Rectangle())
-                                    .onRowTap(drag: drag(for: prediction.entry)) {
+                                    .onRowTap(drag: drag(for: prediction)) {
                                         onActivatePrediction(index)
                                     }
                                     .onRightClick { onPredictionActions(index) }
@@ -310,7 +304,7 @@ struct LauncherList: View {
 
     @ViewBuilder
     private func favoriteRow(_ favorite: FavoritesStore.Item, index: Int) -> some View {
-        let slot = FavoriteSlots.digit(at: index)
+        let slot = FavoriteSlots.digit(at: predictions.count + index)
         switch favorite {
         case .entry(let entry):
             AppRow(
@@ -366,8 +360,6 @@ private struct AppRow: View {
     let running: Bool
     /// This row's ⌘-digit, or nil for a row no chord launches.
     let slot: Character?
-    /// Takes the kind's place at the end of the row.
-    var note: String?
     /// Observed so a hotkey set/cleared in Settings re-renders the row's keycaps immediately.
     @Environment(HotKeyManager.self) private var hotKeys
     /// Observed for the same reason: an alias edit re-renders the row's badge at once.
@@ -432,12 +424,7 @@ private struct AppRow: View {
             }
             Spacer()
             SlotChordReveal(slot: slot) {
-                if let note {
-                    Text(note)
-                        .font(metrics.typography.rowTrailing)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                } else if app.kind == .meeting {
+                if app.kind == .meeting {
                     MeetingEntryContent(entryID: app.id) { MeetingTiming(meeting: $0, now: $1) }
                 } else if app.kind == .homeDevice || app.kind == .homeRoom {
                     HomeEntryState(app: app)

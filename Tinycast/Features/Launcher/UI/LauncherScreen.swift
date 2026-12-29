@@ -28,7 +28,7 @@ struct LauncherScreen: PaletteScreen {
     private let suggestionCount: Int
     private let matchCount: Int
     /// Fixed since the launcher opened; empty once something is typed.
-    private let predictions: [LauncherList.Prediction]
+    private let predictions: [AppEntry]
     private let files: [FileSearchResult]
     /// The `Use "…" with` section, below every result; empty unless something is typed.
     private let fallbacks: [(fallback: Fallback, entry: AppEntry)]
@@ -83,7 +83,7 @@ struct LauncherScreen: PaletteScreen {
             ?? (typesShell ? AppIndex.Results(entries: [], matchCount: 0) : nil)
             ?? appIndex.orderedResults(
                 query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys,
-                predicted: core.habits.picks.map(\.item))
+                predicted: core.habits.picks)
         var results = ordered.entries
         var matchCount = ordered.matchCount
         // A typed web address leads: nothing the index holds answers it better.
@@ -116,14 +116,7 @@ struct LauncherScreen: PaletteScreen {
         self.meetingCount = pinsFavorites ? ordered.meetingCount : 0
         self.suggestionCount = pinsFavorites ? ordered.suggestionCount : 0
         self.matchCount = matchCount
-        predictions = ordered.predicted.map { entry in
-            let pick = core.habits.picks.first { $0.item == entry.preferenceKey }
-            return LauncherList.Prediction(
-                entry: entry,
-                reason: HabitReason.text(for: pick, in: core.habits.summoned) {
-                    appIndex.name(forPreferenceKey: $0)
-                })
-        }
+        predictions = ordered.predicted
         widgetSlots = vm.query.isEmpty ? core.widgets.layout.visible : []
         if let timer {
             leadCard = .timer(timer)
@@ -135,7 +128,7 @@ struct LauncherScreen: PaletteScreen {
             leadCard = meeting.map { .meeting($0, now: now) }
         }
         (rows, entryStart) = Self.makeRows(
-            hasWidgets: !widgetSlots.isEmpty, card: leadCard, predictions: predictions.map(\.entry),
+            hasWidgets: !widgetSlots.isEmpty, card: leadCard, predictions: predictions,
             favorites: pinnedFavorites, results: results, files: files, fallbacks: fallbacks)
     }
 
@@ -154,7 +147,6 @@ struct LauncherScreen: PaletteScreen {
         case nil: break
         }
         rows.append(contentsOf: predictions.lazy.map(Row.prediction))
-        // After Smart Suggestions, so the ⌘ digits keep naming the favorites.
         let entryStart = rows.count
         rows.append(contentsOf: favorites.lazy.map(Row.init))
         rows.append(contentsOf: results.lazy.map(Row.entry))
@@ -487,14 +479,19 @@ struct LauncherScreen: PaletteScreen {
 
     private var slotCount: Int {
         FavoriteSlots.reachable(
-            favorites: pinnedFavorites.count, results: rows.count - entryStart,
+            predictions: numberedPredictions, favorites: pinnedFavorites.count, results: rows.count - entryStart,
             queryIsEmpty: pinsFavorites)
+    }
+
+    private var numberedPredictions: Int {
+        FavoriteSlots.predictions(
+            predictions.count, isListVisible: core.paletteCoordinator.presentation == .expanded)
     }
 
     /// ⌘1…⌘0, the row the list numbers with that digit.
     private func launchSlot(at index: Int) -> Bool {
         guard index < slotCount else { return false }
-        activate(at: index + entryStart)
+        activate(at: index + entryStart - numberedPredictions)
         return true
     }
 
@@ -574,7 +571,7 @@ struct LauncherScreen: PaletteScreen {
     private func reorderedResults() -> AppIndex.Results {
         appIndex.orderedResults(
             query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys,
-            predicted: core.habits.picks.map(\.item))
+            predicted: core.habits.picks)
     }
 
     private func reorderedEntryRows() -> [Row] {

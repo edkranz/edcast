@@ -853,7 +853,7 @@ stays removable and reports the ordinary open failure.
 
 An empty query pins the section. `AppIndex.orderedResults` resolves the visible launcher entries;
 `LauncherScreen` merges those with saved files in key order through `FavoritesStore.orderedItems`.
-Its `pinnedFavorites` array feeds rendering, reordering and ⌘-digit slots. File favorites are hidden
+Its `pinnedFavorites` array feeds rendering, reordering and, after Smart Suggestions, ⌘-digit slots. File favorites are hidden
 while File Search is disabled, with their keys retained. **Show in launcher** controls indexed search
 hits, so turning it off keeps explicit file favorites available.
 
@@ -888,13 +888,17 @@ that screen; the eleventh favorite is still listed and reorderable, and simply h
 **Typed, the slots move to the results.** In Edcast, once the query is not empty the first ten
 selectable rows after any lead card carry ⌘1…⌘0 in the order they are drawn: results, then files,
 then fallbacks. `LauncherScreen.slotCount` and `LauncherList.resultSlots` count the same flat rows, so
-the digit a row shows is the chord that opens it. An empty query keeps the favorites-only rule below.
+the digit a row shows is the chord that opens it.
 
-Both palette sizes serve the chords from the same prefix, because `paletteIsCollapsed` already
-requires an empty query: **compact implies empty implies `pinnedFavorites` is the visible section**. That
-is why `LauncherScreen.pinnedFavorites` feeds the chords and the numbered rows alike, rather than
-the compact bar re-deriving an empty-query order of its own. The compact bar draws no favorites, yet
-every slot still launches one.
+**Empty, they count through [Smart Suggestions](habits.md) and then the favorites**, so with both on
+screen the first favorite is ⌘3. The compact launcher hides the list, and `FavoriteSlots.predictions`
+gives the slots back to the favorites there: a chord never opens a suggestion that can't be seen.
+
+Both palette sizes serve the favorites' chords from the same array, because `paletteIsCollapsed`
+already requires an empty query: **compact implies empty implies `pinnedFavorites` is pinned**. That is
+why `LauncherScreen.pinnedFavorites` feeds the chords and the numbered rows alike, rather than the
+compact bar re-deriving an empty-query order of its own. The compact bar draws no favorites, yet every
+slot still launches one.
 
 Every numbered row also shows its chord as a faint `⌘1` after its trailing label, so the chord is
 learnt without holding anything. Holding ⌘ swaps the label and hint for the chord's key caps. `PalettePanel` publishes the modifier

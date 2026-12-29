@@ -30,11 +30,10 @@ extension HabitsSuite {
             let morning = HabitMoment(minute: 542, weekday: 1, isWeekend: false)
             let picks = learner.picks(from: Self.apps, in: morning, at: history.end)
             #expect(picks.count == HabitLearner.pickCount)
-            #expect(picks.first?.item == "claude")
-            #expect(picks.first?.reason != nil)
+            #expect(picks.first == "claude")
 
             let evening = HabitMoment(minute: 1_080, weekday: 1, isWeekend: false)
-            #expect(learner.picks(from: Self.apps, in: evening, at: history.end).first?.item != "claude")
+            #expect(learner.picks(from: Self.apps, in: evening, at: history.end).first != "claude")
         }
 
         @Test func nothingShowsUntilThereIsEnoughToJudge() {
@@ -70,16 +69,6 @@ extension HabitsSuite {
                 case .audio: moment.audio = isOn ? "Headphones" : "Speakers"
                 }
             }
-
-            var reason: HabitModel.Signal {
-                switch self {
-                case .copied: .copied
-                case .unread: .unread
-                case .lastLaunch: .lastLaunch
-                case .meetingEnded: .meeting
-                case .audio: .audio
-                }
-            }
         }
 
         @Test(arguments: NewSignal.allCases)
@@ -90,9 +79,9 @@ extension HabitsSuite {
             var moment = HabitMoment(minute: 700, weekday: 1, isWeekend: false)
             signal.set(true, in: &moment)
             let on = learner.picks(from: Self.apps, in: moment, at: history.end)
-            #expect(on.first == HabitLearner.Pick(item: "claude", reason: signal.reason))
+            #expect(on.first == "claude")
             signal.set(false, in: &moment)
-            #expect(learner.picks(from: Self.apps, in: moment, at: history.end).first?.item != "claude")
+            #expect(learner.picks(from: Self.apps, in: moment, at: history.end).first != "claude")
         }
 
         @Test func aBadgeCountsForAnAppThatNeverHadOne() {
@@ -120,14 +109,14 @@ extension HabitsSuite {
             let history = Self.mornings(days: 30)
             let morning = HabitMoment(minute: 542, weekday: 1, isWeekend: false, front: "claude")
             let picks = history.learner().picks(from: Self.apps, in: morning, at: history.end)
-            #expect(!picks.contains { $0.item == "claude" })
+            #expect(!picks.contains("claude"))
         }
 
         @Test func onlyWhatTheLauncherMayShowIsOffered() {
             let history = Self.mornings(days: 30)
             let morning = HabitMoment(minute: 542, weekday: 1, isWeekend: false)
             let picks = history.learner().picks(from: ["app3", "app4"], in: morning, at: history.end)
-            #expect(Set(picks.map(\.item)) == ["app3", "app4"])
+            #expect(Set(picks) == ["app3", "app4"])
         }
 
         @Test func forgettingAnItemDropsItsHabit() {
@@ -136,7 +125,7 @@ extension HabitsSuite {
             learner.apply(.forgot("claude"))
             #expect(!learner.model.known.contains("claude"))
             let morning = HabitMoment(minute: 542, weekday: 1, isWeekend: false)
-            #expect(learner.picks(from: Self.apps, in: morning, at: history.end).first?.item != "claude")
+            #expect(learner.picks(from: Self.apps, in: morning, at: history.end).first != "claude")
         }
 
         @Test func aSeedAloneShowsNothing() {

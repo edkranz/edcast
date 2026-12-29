@@ -824,10 +824,6 @@ final class AppIndex {
         }
     }
 
-    func name(forPreferenceKey key: String) -> String? {
-        searchEntries.first { $0.preferenceKey == key }?.name
-    }
-
     /// What Smart Suggestions may offer: nothing that asks first, quits or needs typing.
     func predictable(visibility: VisibilityStore) -> [String] {
         searchEntries.filter { entry in

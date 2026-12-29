@@ -71,7 +71,7 @@ extension PaletteSuite {
             #expect(Array(list.rows.dropFirst(firstFavorite)) == [.file(file), .entry(app), .entry(result)])
         }
 
-        @Test func rightNowSitsAboveTheFavoritesItMayRepeat() {
+        @Test func smartSuggestionsSitAboveTheFavoritesTheyMayRepeat() {
             let mail = entry("Mail", kind: .application)
             let notes = entry("Notes", kind: .application)
             let list = LauncherScreen.makeRows(

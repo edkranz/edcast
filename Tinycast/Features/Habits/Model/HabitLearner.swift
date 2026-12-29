@@ -2,12 +2,6 @@ import Foundation
 
 /// The model with its report card: every launch is predicted first, then learned from.
 struct HabitLearner: Sendable {
-    struct Pick: Equatable, Sendable {
-        let item: String
-        /// Nil for a usual favorite, shown because nothing stood out.
-        let reason: HabitModel.Signal?
-    }
-
     /// How often the top two held what was opened, recent launches weighing most.
     struct Tally: Equatable, Sendable {
         private(set) var launches = 0
@@ -90,7 +84,7 @@ struct HabitLearner: Sendable {
     // MARK: - Predicting
 
     /// The rows to offer, none before they are proven. `eligible` is what the launcher may show.
-    func picks(from eligible: [String], in moment: HabitMoment, at date: Date) -> [Pick] {
+    func picks(from eligible: [String], in moment: HabitMoment, at date: Date) -> [String] {
         let candidates = eligible.filter { $0 != moment.front }
         guard isProven, candidates.count >= Self.pickCount else { return [] }
         let known = model.known
@@ -98,10 +92,9 @@ struct HabitLearner: Sendable {
         var picks = scores(for: candidates.filter(known.contains), in: moment, at: date)
             .prefix(Self.pickCount)
             .filter { $0.probability >= Self.confidence }
-            .map { Pick(item: $0.item, reason: $0.reason) }
+            .map(\.item)
         for item in usualOrder(candidates, at: date) where picks.count < Self.pickCount {
-            guard !picks.contains(where: { $0.item == item }) else { continue }
-            picks.append(Pick(item: item, reason: nil))
+            if !picks.contains(item) { picks.append(item) }
         }
         return picks
     }

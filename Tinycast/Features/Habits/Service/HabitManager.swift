@@ -13,7 +13,7 @@ final class HabitManager {
     private static let trainingInterval: TimeInterval = 86_400
 
     /// Decided as the launcher opens and fixed until the next time: rows never move while it is up.
-    private(set) var picks: [HabitLearner.Pick] = []
+    private(set) var picks: [String] = []
     private(set) var summary = HabitSummary()
 
     @ObservationIgnored private let repository: HabitLogRepository
@@ -27,7 +27,7 @@ final class HabitManager {
     /// What happened while the log was still being read, learned once it has been.
     @ObservationIgnored private var waiting: [HabitRecord] = []
     /// The moment `picks` answers, and the one the next launch is learned from.
-    @ObservationIgnored private(set) var summoned: HabitMoment?
+    @ObservationIgnored private var summoned: HabitMoment?
     @ObservationIgnored private var lastLaunch: (item: String, date: Date)?
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var learning: Task<Void, Never>?
@@ -148,7 +148,7 @@ final class HabitManager {
         let example = HabitExample(
             at: date, source: .launch, item: item,
             moment: summoned ?? HabitMoment(at: date, calendar: .current),
-            offered: picks.isEmpty ? nil : picks.map(\.item))
+            offered: picks.isEmpty ? nil : picks)
         lastLaunch = (item, date)
         // After the launch itself: learning must never sit between ↵ and the app.
         learning = Task { [weak self] in

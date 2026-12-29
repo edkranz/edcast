@@ -36,7 +36,7 @@ Nothing says what any of these mean: that is learned from what gets opened.
 - `Service/HabitManager.swift` owns the lifetime, `HabitLogRepository.swift` the files,
   `HabitMomentMonitor.swift` the circumstances. `WebsiteMonitor.swift`, `DockBadgeMonitor.swift` and
   `AudioOutputMonitor.swift` keep the slower ones ready.
-- `UI/HabitReason.swift` words the note at the end of a row. The rows themselves are the launcher's.
+- The rows themselves are the launcher's.
 - `Settings/PredictionsSettingsSection.swift` is Settings › General › Smart Suggestions.
 
 ## The model
@@ -74,4 +74,7 @@ Turning predictions off stops the recording and keeps the log.
 
 `AppIndex.predictable` leaves out meetings, AI commands, Edcast itself, Quit, commands that need
 typed text, and system actions that ask first. The app in front is never offered. A favorite can
-appear in Smart Suggestions as well: it keeps its own row and its ⌘ digit.
+appear in Smart Suggestions as well, and keeps its own row.
+
+The two rows take ⌘1 and ⌘2, and the favorites count on from ⌘3. In the compact launcher the rows are out
+of sight, so ⌘1 stays with the first favorite.
