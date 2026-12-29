@@ -124,7 +124,7 @@ final class AppSettings {
         }
     }
 
-    /// Right Now, and the log it learns from: neither runs without the other.
+    /// Smart Suggestions, and the log it learns from: neither runs without the other.
     var launcherShowsPredictions: Bool {
         didSet {
             defaults.set(launcherShowsPredictions, forKey: Key.launcherShowsPredictions.rawValue)

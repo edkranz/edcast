@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// General's Right Now section: the predictions, what they may read, and what they have learned.
+/// General's Smart Suggestions section: the switches, and what has been learned.
 struct PredictionsSettingsSection: View {
     @Environment(AppSettings.self) private var settings
     @Environment(MainAppLink.self) private var mainApp
@@ -52,7 +52,7 @@ struct PredictionsSettingsSection: View {
             SettingsSectionHeader(.generalPredictions)
         }
         .confirmationDialog(
-            "Clear everything Right Now has learned?", isPresented: $confirmingClear,
+            "Clear everything Smart Suggestions has learned?", isPresented: $confirmingClear,
             titleVisibility: .visible
         ) {
             Button("Clear Learned Habits", role: .destructive) { mainApp.send(.clearHabits) }

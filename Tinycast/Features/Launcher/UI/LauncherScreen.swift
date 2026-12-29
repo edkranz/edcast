@@ -154,7 +154,7 @@ struct LauncherScreen: PaletteScreen {
         case nil: break
         }
         rows.append(contentsOf: predictions.lazy.map(Row.prediction))
-        // After Right Now, so the ⌘ digits keep naming the favorites.
+        // After Smart Suggestions, so the ⌘ digits keep naming the favorites.
         let entryStart = rows.count
         rows.append(contentsOf: favorites.lazy.map(Row.init))
         rows.append(contentsOf: results.lazy.map(Row.entry))
@@ -208,7 +208,7 @@ struct LauncherScreen: PaletteScreen {
             }
         }
 
-        static func predictionID(_ app: AppEntry) -> String { "right-now-" + app.id }
+        static func predictionID(_ app: AppEntry) -> String { "smart-suggestion-" + app.id }
     }
 
     var primaryActionTitle: String {
@@ -474,7 +474,7 @@ struct LauncherScreen: PaletteScreen {
         case .entry(let entry): favorites.toggle(entry)
         case .file(let file): favorites.toggle(file)
         case .prediction(let entry):
-            // Right Now stays as it was, and the highlight with it.
+            // Smart Suggestions stays as it was, and the highlight with it.
             favorites.toggle(entry)
             return true
         default: return false
@@ -549,7 +549,7 @@ struct LauncherScreen: PaletteScreen {
         } else {
             return false
         }
-        // Its own index in Right Now is above the entries; the row that moves up takes the highlight.
+        // Smart Suggestions sits above the entries; the row that moves up takes the highlight.
         if case .prediction = rows[selection] {
             vm.selection = selection
             scrollToFollow()
@@ -590,7 +590,7 @@ struct LauncherScreen: PaletteScreen {
     }
 
     private func select(row index: Int) {
-        // Hiding an entry Right Now repeats shortens the section above this one.
+        // Hiding an entry Smart Suggestions repeats shortens the section above this one.
         let start = entryStart - predictions.count + reorderedResults().predicted.count
         vm.selection = index + start
         scrollToFollow()

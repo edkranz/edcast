@@ -1,6 +1,6 @@
 import Foundation
 
-/// The few words at the end of a Right Now row: why it is there.
+/// The few words at the end of a Smart Suggestions row: why it is there.
 enum HabitReason {
     /// Nil for a usual favorite, and for a habit too vague to put into words.
     static func text(

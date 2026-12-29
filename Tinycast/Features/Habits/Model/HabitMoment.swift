@@ -74,6 +74,6 @@ struct HabitExample: Codable, Equatable, Sendable {
     /// `AppEntry.preferenceKey`, which for an app is its bundle ID.
     var item: String
     var moment: HabitMoment
-    /// What Right Now offered, in order; nil when it was not showing.
+    /// What Smart Suggestions offered, in order; nil when it was not showing.
     var offered: [String]?
 }

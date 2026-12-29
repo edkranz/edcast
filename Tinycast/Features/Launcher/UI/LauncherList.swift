@@ -142,7 +142,7 @@ struct LauncherList: View {
         var grouped: [AppEntry.Kind: [AppEntry]] = [:]
         for app in rest { grouped[app.kind, default: []].append(app) }
         if !predictions.isEmpty {
-            rows.append(.header(String(localized: "Right Now")))
+            rows.append(.header(String(localized: "Smart Suggestions")))
             rows.append(contentsOf: predictions.enumerated().map { .prediction($1, index: $0) })
         }
         if !favorites.isEmpty {

@@ -1,4 +1,4 @@
-# Right Now
+# Smart Suggestions
 
 Two rows above Favorites holding what you are likely to open next. They are learned from the
 moment: the time, the app in front, what was opened and copied last, how long the Mac has been awake,
@@ -37,7 +37,7 @@ Nothing says what any of these mean: that is learned from what gets opened.
   `HabitMomentMonitor.swift` the circumstances. `WebsiteMonitor.swift`, `DockBadgeMonitor.swift` and
   `AudioOutputMonitor.swift` keep the slower ones ready.
 - `UI/HabitReason.swift` words the note at the end of a row. The rows themselves are the launcher's.
-- `Settings/PredictionsSettingsSection.swift` is Settings › General › Right Now.
+- `Settings/PredictionsSettingsSection.swift` is Settings › General › Smart Suggestions.
 
 ## The model
 
@@ -74,4 +74,4 @@ Turning predictions off stops the recording and keeps the log.
 
 `AppIndex.predictable` leaves out meetings, AI commands, Edcast itself, Quit, commands that need
 typed text, and system actions that ask first. The app in front is never offered. A favorite can
-appear in Right Now as well: it keeps its own row and its ⌘ digit.
+appear in Smart Suggestions as well: it keeps its own row and its ⌘ digit.

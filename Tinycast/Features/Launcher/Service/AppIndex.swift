@@ -828,7 +828,7 @@ final class AppIndex {
         searchEntries.first { $0.preferenceKey == key }?.name
     }
 
-    /// What Right Now may offer, by preference key: nothing that asks first, quits or needs typing.
+    /// What Smart Suggestions may offer: nothing that asks first, quits or needs typing.
     func predictable(visibility: VisibilityStore) -> [String] {
         searchEntries.filter { entry in
             guard entry.isPrimaryInstallation, isSuggestible(entry), visibility.isVisible(entry) else {

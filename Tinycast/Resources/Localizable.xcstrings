@@ -30238,54 +30238,54 @@
         }
       }
     },
-    "Clear everything Right Now has learned?" : {
+    "Clear everything Smart Suggestions has learned?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles löschen, was „Gerade jetzt“ gelernt hat?"
+            "value" : "Alles löschen, was „Intelligente Vorschläge“ gelernt hat?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Borrar todo lo que ha aprendido «Ahora mismo»?"
+            "value" : "¿Borrar todo lo que ha aprendido «Sugerencias inteligentes»?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effacer tout ce que « En ce moment » a appris ?"
+            "value" : "Effacer tout ce que « Suggestions intelligentes » a appris ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「いまの候補」が学習した内容をすべて消去しますか？"
+            "value" : "「スマート候補」が学習した内容をすべて消去しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘지금’에서 학습한 내용을 모두 지우시겠습니까?"
+            "value" : "‘스마트 제안’에서 학습한 내용을 모두 지우시겠습니까?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limpar tudo o que “Agora” aprendeu?"
+            "value" : "Limpar tudo o que “Sugestões inteligentes” aprendeu?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить всё, что изучил раздел «Прямо сейчас»?"
+            "value" : "Удалить всё, что изучил раздел «Умные предложения»?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要清除“此刻”学到的所有内容吗？"
+            "value" : "要清除“智能建议”学到的所有内容吗？"
           }
         }
       }
@@ -110742,58 +110742,6 @@
         }
       }
     },
-    "Right Now" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerade jetzt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora mismo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En ce moment"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いまの候補"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agora"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прямо сейчас"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此刻"
-          }
-        }
-      }
-    },
     "Right Option (⌥)" : {
       "localizations" : {
         "de" : {
@@ -122710,6 +122658,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更小更快。"
+          }
+        }
+      }
+    },
+    "Smart Suggestions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Vorschläge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerencias inteligentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestions intelligentes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スマート候補"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스마트 제안"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugestões inteligentes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Умные предложения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能建议"
           }
         }
       }
