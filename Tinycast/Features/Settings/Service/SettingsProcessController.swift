@@ -145,6 +145,8 @@ final class SettingsProcessController {
         case .resetLauncherRanking:
             core.launcherRanking.resetAll()
             send(makeStatus())
+        case .clearHabits:
+            core.habits.clear()
         case .inspectHyperKey(let diagnostics):
             inspectHyperKey(diagnostics: diagnostics)
         case .restartHyperKey:
@@ -376,6 +378,7 @@ final class SettingsProcessController {
             hiddenCommands: core.appIndex.hiddenCommands,
             unlistedCommands: core.appIndex.unlistedCommands,
             launcherRankingIsEmpty: core.launcherRanking.isEmpty,
+            habits: core.habits.summary,
             hyperKey: MainAppStatus.HyperKey(
                 status: core.hyperKey.status, route: core.hotKeys.capture.hyperRoute,
                 takeover: hyperKeyInspection.takeover, diagnostics: hyperKeyInspection.diagnostics),

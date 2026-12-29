@@ -488,7 +488,8 @@ per-item reset in its Actions menu, and users can clear all learned ranking in G
 
 ## The empty list
 
-Favorites, then Meetings, then Suggestions, then one section per kind. Meetings sit above
+[Right Now](habits.md) once it has earned its place, then Favorites, then Meetings, then
+Suggestions, then one section per kind. Meetings sit above
 Suggestions because a meeting is worth opening only until it ends. They keep the agenda's start
 order, including in the `Meetings` category listing, regardless of title or past usage. Each remaining
 kind section is sorted by the tiebreak, so what the user opens comes first and never-used entries still

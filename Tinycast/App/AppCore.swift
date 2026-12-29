@@ -62,6 +62,7 @@ final class AppCore {
     let runningApps = RunningAppsMonitor()
     let palette = PaletteState()
     @ObservationIgnored private(set) lazy var widgets = WidgetCoordinator(core: self)
+    @ObservationIgnored private(set) lazy var habits = makeHabits()
     let fileIndexer = FileIndexer()
     @ObservationIgnored private(set) lazy var fileSearch = FileSearchSession(index: fileIndexer.index)
     let dictionary = DictionarySession()
@@ -504,6 +505,13 @@ final class AppCore {
                 default: break
                 }
             }
+            paletteCoordinator.onSummon = { [weak self] in
+                guard let self else { return }
+                habits.prepare(
+                    from: appIndex.predictable(visibility: visibility),
+                    front: FrontmostApp.current?.bundleIdentifier)
+            }
+            applyHabits()
             timerCoordinator.start()
             homeCoordinator.start()
             updateCoordinator.applyEnabled()
@@ -813,6 +821,7 @@ final class AppCore {
         settingsFile?.flush()
         cloudSyncCoordinator.flush()
         clipboardTextIndexer?.stop()
+        habits.stop()
         emojiIndex.stop()
         // Caps Lock first: its remap is the one teardown that outlives the process.
         hyperKey.prepareForTermination()
@@ -907,6 +916,12 @@ final class AppCore {
             { _ = $0.automaticallyCheckForUpdates },
             reproject: { $0.updateCoordinator.applyAutomaticChecking() })
         track({ _ = $0.iCloudSyncEnabled }, reproject: { $0.cloudSyncCoordinator.applyEnabled() })
+        track(
+            {
+                _ = $0.launcherShowsPredictions
+                _ = $0.predictionsReadOtherApps
+            }, reproject: { $0.applyHabits() })
+        track({ _ = $0.predictionsExcludedApps }, reproject: { $0.habits.refreshExclusions() })
         track(
             {
                 _ = $0.windowManagementEnabled
@@ -1173,6 +1188,30 @@ final class AppCore {
 
     private static func notesRepository(for settings: AppSettings) -> NotesRepository {
         NotesRepository(notesDirectory: AppPaths.contentFolder(settings.notesFolder, named: "Notes"))
+    }
+
+    private func makeHabits() -> HabitManager {
+        let monitor = HabitMomentMonitor(
+            meetings: { [calendarStore, settings] in settings.calendarEnabled ? calendarStore.events : nil },
+            newestCopy: { [clipboardStore, settings] in
+                settings.clipboardEnabled ? clipboardStore.items.first : nil
+            },
+            browsers: { [settings] in
+                Set(MeetingLauncher.installedBrowsers().map(\.id))
+                    .subtracting(settings.predictionsExcludedApps)
+            })
+        return HabitManager(
+            repository: HabitLogRepository(), monitor: monitor,
+            usage: { [launcherRanking] in
+                let usage = launcherRanking.snapshot()
+                return usage.visits.keys.reduce(into: [:]) { $0[$1] = usage.usage(for: $1).frecency }
+            })
+    }
+
+    private func applyHabits() {
+        habits.apply(
+            enabled: settings.launcherShowsPredictions,
+            readsOtherApps: settings.predictionsReadOtherApps)
     }
 
     private func applyWindowCommandsPresence() {

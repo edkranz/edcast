@@ -205,6 +205,15 @@ enum SettingsSearchCatalog {
             .generalSearch, "Learned ranking",
             keywords: ["reset", "history", "order", "privacy"]),
         .init(
+            .generalPredictions, "Predict what you'll open",
+            keywords: ["right now", "suggestions", "habits", "learn", "context", "smart", "next"]),
+        .init(
+            .generalPredictions, "Use websites and badges",
+            keywords: ["accessibility", "browser", "unread", "privacy", "context", "right now"]),
+        .init(
+            .generalPredictions, "Learned habits",
+            keywords: ["clear", "delete", "history", "privacy", "accuracy", "right now"]),
+        .init(
             group: .generalDeepLinks, "Deeplinks",
             keywords: ["link", "url", "tinycast://", "allow", "karabiner", "shortcuts", "automation"])
     ]

@@ -15,6 +15,8 @@ final class PaletteCoordinator {
     var onLauncherShown: (() -> Void)?
     /// Screens that snapshot other apps re-read them on every open, a restored one included.
     var onScreenOpening: ((PaletteMode) -> Void)?
+    /// Only as the palette goes from hidden to shown, so nothing it decides changes while it is up.
+    var onSummon: (() -> Void)?
 
     init(
         palette: PaletteState,
@@ -113,6 +115,7 @@ final class PaletteCoordinator {
         if !windowController.isVisible, palette.query.allSatisfy(\.isWhitespace) {
             palette.forceExpanded = false
         }
+        if !windowController.isVisible { onSummon?() }
         // Before the show: `targetApp` must still name the app in front, and no row may pop in.
         onScreenOpening?(palette.mode)
         windowController.show()
