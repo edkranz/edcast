@@ -47,7 +47,7 @@ enum SyncSettingScope {
             .hotkeysAndAliases
         case .automaticallyCheckForUpdates, .popToRootTimeout, .escapeKeyBehavior,
             .autoSwitchInputSource, .supportReminders, .openOnCursorScreen, .paletteDraggable,
-            .calcNumberStyle, .launcherShowsSuggestions, .rootSearchSensitivity,
+            .calcNumberStyle, .launcherShowsSuggestions, .launcherShowsPredictions, .rootSearchSensitivity,
             .customCommandsShowInLauncher, .quicklinksShowInLauncher, .quicklinkOpensNewWindow,
             .quicklinkPassesSelectedText, .quicklinkConfirmsBeforeDelete, .aiWebSearch,
             .aiChoices, .aiExpandsReasoning, .aiUsageMenuBar, .aiUsageAlerts, .aiOpensTo, .aiNewChatAfter,

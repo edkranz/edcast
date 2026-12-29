@@ -53,7 +53,7 @@ Music on Return. Hiding titles keeps the count on Notes and AI Chat Sessions.
 | Return and ⌘K | Run the selected card’s primary action or search its actions. Right-click selects a card and opens its actions. |
 | ⇧⌘↑ and ⇧⌘↓ | Move through the selected card’s pages. Hover over the dots and click the upper or lower arrow to go back or forward. Scrolling moves the launcher list. |
 | ⌘+ or ⌘= and ⌘− | Change width when the selected card has a larger or smaller size available. |
-| ⌘1 through ⌘0 | Launch the existing favorite in that position. |
+| ⌘1 through ⌘0 | Launch the numbered row, counting Smart Suggestions first, then favorites. |
 | Typing or pasting | Keep input in Search. The first character, including a space, removes the widget row. |
 
 Marked text, the Actions search field and inline arguments keep their existing input handling.

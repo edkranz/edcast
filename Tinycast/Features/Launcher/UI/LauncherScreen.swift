@@ -27,6 +27,8 @@ struct LauncherScreen: PaletteScreen {
     /// How many follow the meetings as Suggestions; zero unless the field is empty.
     private let suggestionCount: Int
     private let matchCount: Int
+    /// Fixed since the launcher opened; empty once something is typed.
+    private let predictions: [AppEntry]
     private let files: [FileSearchResult]
     /// The `Use "…" with` section, below every result; empty unless something is typed.
     private let fallbacks: [(fallback: Fallback, entry: AppEntry)]
@@ -80,7 +82,8 @@ struct LauncherScreen: PaletteScreen {
             pinned.map { AppIndex.Results(entries: [$0], matchCount: 1) }
             ?? (typesShell ? AppIndex.Results(entries: [], matchCount: 0) : nil)
             ?? appIndex.orderedResults(
-                query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys)
+                query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys,
+                predicted: core.habits.picks)
         var results = ordered.entries
         var matchCount = ordered.matchCount
         // A typed web address leads: nothing the index holds answers it better.
@@ -113,6 +116,7 @@ struct LauncherScreen: PaletteScreen {
         self.meetingCount = pinsFavorites ? ordered.meetingCount : 0
         self.suggestionCount = pinsFavorites ? ordered.suggestionCount : 0
         self.matchCount = matchCount
+        predictions = ordered.predicted
         widgetSlots = vm.query.isEmpty ? core.widgets.layout.visible : []
         if let timer {
             leadCard = .timer(timer)
@@ -124,13 +128,14 @@ struct LauncherScreen: PaletteScreen {
             leadCard = meeting.map { .meeting($0, now: now) }
         }
         (rows, entryStart) = Self.makeRows(
-            hasWidgets: !widgetSlots.isEmpty, card: leadCard, favorites: pinnedFavorites,
-            results: results, files: files, fallbacks: fallbacks)
+            hasWidgets: !widgetSlots.isEmpty, card: leadCard, predictions: predictions,
+            favorites: pinnedFavorites, results: results, files: files, fallbacks: fallbacks)
     }
 
     static func makeRows(
-        hasWidgets: Bool, card: LauncherList.LeadCard?, favorites: [FavoritesStore.Item],
-        results: [AppEntry], files: [FileSearchResult], fallbacks: [(fallback: Fallback, entry: AppEntry)]
+        hasWidgets: Bool, card: LauncherList.LeadCard?, predictions: [AppEntry] = [],
+        favorites: [FavoritesStore.Item], results: [AppEntry], files: [FileSearchResult],
+        fallbacks: [(fallback: Fallback, entry: AppEntry)]
     ) -> (rows: [Row], entryStart: Int) {
         var rows: [Row] = []
         if hasWidgets { rows.append(.widgets) }
@@ -141,6 +146,7 @@ struct LauncherScreen: PaletteScreen {
         case .meeting(let meeting, _): rows.append(.meeting(meeting))
         case nil: break
         }
+        rows.append(contentsOf: predictions.lazy.map(Row.prediction))
         let entryStart = rows.count
         rows.append(contentsOf: favorites.lazy.map(Row.init))
         rows.append(contentsOf: results.lazy.map(Row.entry))
@@ -157,6 +163,8 @@ struct LauncherScreen: PaletteScreen {
         case color(ColorValue)
         case timer(TimerRequest)
         case entry(AppEntry)
+        /// Prefixed, because a favorite it repeats keeps its own row too.
+        case prediction(AppEntry)
         /// Prefixed, because an application's entry id is the same bundle path a file hit carries.
         case file(FileSearchResult)
         /// Prefixed, because the same command can also be a ranked hit above its own fallback row.
@@ -171,7 +179,7 @@ struct LauncherScreen: PaletteScreen {
 
         var favoriteKey: String? {
             switch self {
-            case .entry(let entry):
+            case .entry(let entry), .prediction(let entry):
                 CommandCatalog.isQueryDriven(entry) ? nil : entry.preferenceKey
             case .file(let file): file.favoriteKey
             default: nil
@@ -186,10 +194,13 @@ struct LauncherScreen: PaletteScreen {
             case .color: return "color-card"
             case .timer: return "timer-card"
             case .entry(let app): return app.id
+            case .prediction(let app): return Self.predictionID(app)
             case .file(let result): return "file-" + result.id
             case .fallback(let fallback, _): return "fallback-" + fallback.id
             }
         }
+
+        static func predictionID(_ app: AppEntry) -> String { "smart-suggestion-" + app.id }
     }
 
     var primaryActionTitle: String {
@@ -201,7 +212,7 @@ struct LauncherScreen: PaletteScreen {
         case .meeting(let meeting):
             return meeting.link == nil
                 ? String(localized: "Open in Calendar") : String(localized: "Join Meeting")
-        case .entry(let app):
+        case .entry(let app), .prediction(let app):
             guard app.kind == .homeDevice, let device = HomeItemID(entryID: app.id) else {
                 return app.kind.descriptor.openVerb.resolved()
             }
@@ -253,8 +264,10 @@ struct LauncherScreen: PaletteScreen {
     }
 
     private func entry(at selection: Int) -> AppEntry? {
-        guard case .entry(let app) = row(at: selection) else { return nil }
-        return app
+        switch row(at: selection) {
+        case .entry(let app), .prediction(let app): return app
+        default: return nil
+        }
     }
 
     private func file(at selection: Int) -> FileSearchResult? {
@@ -265,7 +278,7 @@ struct LauncherScreen: PaletteScreen {
     private func isCardSelected(_ selection: Int) -> Bool {
         switch row(at: selection) {
         case .calc, .meeting, .color, .timer: return true
-        case .widgets, .entry, .file, .fallback, nil: return false
+        case .widgets, .entry, .prediction, .file, .fallback, nil: return false
         }
     }
 
@@ -286,14 +299,15 @@ struct LauncherScreen: PaletteScreen {
             return TimerRequestMenu.content(request: request, core: core)
         case .meeting(let meeting):
             return MeetingActionsMenu.content(meeting: meeting, core: core)
-        case .entry(let app):
+        case .entry(let app), .prediction(let app):
+            let row = rows[selection]
             return AppActionsMenu.content(
                 app: app, searchQuery: vm.query, core: core, running: running,
-                favorites: favoriteActions(for: .entry(app), at: selection),
+                favorites: favoriteActions(for: row, at: selection),
                 onResetRanking: {
                     core.launcherCoordinator.resetRanking(for: app)
                     // Reset can move the item; keep the highlight on the item whose action ran.
-                    if let index = rows.firstIndex(of: .entry(app)) { vm.selection = index }
+                    if let index = rows.firstIndex(of: row) { vm.selection = index }
                 },
                 onHideFromSearch: { _ = hideFromSearch(at: selection) })
         case .file(let result):
@@ -318,9 +332,10 @@ struct LauncherScreen: PaletteScreen {
             core.clipboardCoordinator.copyColor(color, as: ColorFormat.primary(for: color))
         case .timer(let request): core.timerCoordinator.run(request)
         case .meeting(let meeting): core.calendarCoordinator.activateMeeting(id: meeting.id)
-        case .entry(let app):
+        case .entry(let app), .prediction(let app):
             core.launcherCoordinator.launch(
-                app, searchQuery: vm.query, arguments: core.launcherCoordinator.argumentValues(for: app))
+                app, searchQuery: vm.query, arguments: core.launcherCoordinator.argumentValues(for: app),
+                rowID: rows[selection].id)
         case .file(let result): core.fileSearchCoordinator.open(result)
         case .fallback(let fallback, _):
             core.fallbackCoordinator.run(fallback, query: vm.query)
@@ -450,6 +465,10 @@ struct LauncherScreen: PaletteScreen {
         switch row {
         case .entry(let entry): favorites.toggle(entry)
         case .file(let file): favorites.toggle(file)
+        case .prediction(let entry):
+            // Smart Suggestions stays as it was, and the highlight with it.
+            favorites.toggle(entry)
+            return true
         default: return false
         }
         // A typed query pins no favorites, so nothing moved and the highlight stays.
@@ -460,14 +479,19 @@ struct LauncherScreen: PaletteScreen {
 
     private var slotCount: Int {
         FavoriteSlots.reachable(
-            favorites: pinnedFavorites.count, results: rows.count - entryStart,
+            predictions: numberedPredictions, favorites: pinnedFavorites.count, results: rows.count - entryStart,
             queryIsEmpty: pinsFavorites)
+    }
+
+    private var numberedPredictions: Int {
+        FavoriteSlots.predictions(
+            predictions.count, isListVisible: core.paletteCoordinator.presentation == .expanded)
     }
 
     /// ⌘1…⌘0, the row the list numbers with that digit.
     private func launchSlot(at index: Int) -> Bool {
         guard index < slotCount else { return false }
-        activate(at: index + entryStart)
+        activate(at: index + entryStart - numberedPredictions)
         return true
     }
 
@@ -503,14 +527,13 @@ struct LauncherScreen: PaletteScreen {
     }
 
     private func favoriteIndex(of row: Row) -> Int? {
-        pinnedFavorites.firstIndex { $0.id == row.id }
+        if case .prediction(let app) = row { return pinnedFavorites.firstIndex { $0.id == app.id } }
+        return pinnedFavorites.firstIndex { $0.id == row.id }
     }
 
     /// ⇧⌘H — the row leaves the list for good, so the highlight takes the place it vacated.
     private func hideFromSearch(at selection: Int) -> Bool {
-        guard let app = entry(at: selection), !CommandCatalog.isQueryDriven(app),
-            let index = rows.firstIndex(of: .entry(app))
-        else { return false }
+        guard let app = entry(at: selection), !CommandCatalog.isQueryDriven(app) else { return false }
         // Each editor's Show in root search toggle is the undo, so neither hide is one-way.
         if let id = Quicklink.id(fromEntryID: app.id) {
             core.quicklinkCoordinator.setQuicklinkShowsInRootSearch(false, id: id)
@@ -523,7 +546,13 @@ struct LauncherScreen: PaletteScreen {
         } else {
             return false
         }
-        select(row: min(index - entryStart, max(reorderedEntryRows().count - 1, 0)))
+        // Smart Suggestions sits above the entries; the row that moves up takes the highlight.
+        if case .prediction = rows[selection] {
+            vm.selection = selection
+            scrollToFollow()
+        } else {
+            select(row: min(selection - entryStart, max(reorderedEntryRows().count - 1, 0)))
+        }
         return true
     }
 
@@ -541,7 +570,8 @@ struct LauncherScreen: PaletteScreen {
     /// Re-read the order the change just invalidated; this warms the key the next render reads.
     private func reorderedResults() -> AppIndex.Results {
         appIndex.orderedResults(
-            query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys)
+            query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys,
+            predicted: core.habits.picks)
     }
 
     private func reorderedEntryRows() -> [Row] {
@@ -557,7 +587,9 @@ struct LauncherScreen: PaletteScreen {
     }
 
     private func select(row index: Int) {
-        vm.selection = index + entryStart
+        // Hiding an entry Smart Suggestions repeats shortens the section above this one.
+        let start = entryStart - predictions.count + reorderedResults().predicted.count
+        vm.selection = index + start
         scrollToFollow()
     }
 
@@ -576,6 +608,7 @@ struct LauncherScreen: PaletteScreen {
         LauncherList(
             results: results,
             selectedRowID: row(at: selection)?.id,
+            predictions: predictions,
             favorites: pinnedFavorites,
             numbersResults: !pinsFavorites,
             meetingCount: meetingCount,
@@ -607,6 +640,11 @@ struct LauncherScreen: PaletteScreen {
             },
             onActions: { app in
                 if let index = rows.firstIndex(of: .entry(app)) { vm.selection = index }
+                openActions()
+            },
+            onActivatePrediction: { activate(at: entryStart - predictions.count + $0) },
+            onPredictionActions: {
+                vm.selection = entryStart - predictions.count + $0
                 openActions()
             },
             onActivateFavorite: { _ = launchFavorite(at: $0) },

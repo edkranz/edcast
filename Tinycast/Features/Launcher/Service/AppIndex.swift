@@ -368,6 +368,8 @@ final class AppIndex {
         var meetingCount = 0
         var suggestionCount = 0
         var matchCount = 0
+        /// Apart from `entries`, because a favorite is listed in its own place as well.
+        var predicted: [AppEntry] = []
     }
 
     private struct MatchKey: Equatable {
@@ -385,6 +387,7 @@ final class AppIndex {
         let favoritesRevision: Int
         let hotKeysRevision: Int
         let showsSuggestions: Bool
+        let predicted: [String]
         /// Suggestions and usage order age with the clock, which no revision tracks.
         let minute: Int
     }
@@ -784,7 +787,8 @@ final class AppIndex {
     }
 
     func orderedResults(
-        query: String, visibility: VisibilityStore, favorites: FavoritesStore, hotKeys: HotKeyManager
+        query: String, visibility: VisibilityStore, favorites: FavoritesStore, hotKeys: HotKeyManager,
+        predicted: [String] = []
     ) -> Results {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let showsSuggestions = settings?.launcherShowsSuggestions ?? true
@@ -792,7 +796,8 @@ final class AppIndex {
         let key = ResultsKey(
             match: matchKey(q, limit: 200), visibilityRevision: visibility.revision,
             favoritesRevision: favorites.revision, hotKeysRevision: hotKeys.revision,
-            showsSuggestions: showsSuggestions, minute: Int(usage.now.timeIntervalSince1970 / 60))
+            showsSuggestions: showsSuggestions, predicted: q.isEmpty ? predicted : [],
+            minute: Int(usage.now.timeIntervalSince1970 / 60))
         return resultsMemo.value(for: key) {
             // Filtering stays downstream of `matches` so that memo is never keyed on hidden state.
             let matched = searchResults(q)
@@ -801,18 +806,36 @@ final class AppIndex {
                 let matchCount = matched.entries.prefix(matched.matchCount).count(where: visibility.isVisible)
                 return Results(entries: visible, matchCount: matchCount)
             }
-            let split = favorites.ordered(visible.filter(\.isPrimaryInstallation))
+            let primary = visible.filter(\.isPrimaryInstallation)
+            let split = favorites.ordered(primary)
+            let predicted = predicted.compactMap { key in primary.first { $0.preferenceKey == key } }
+            let predictedIDs = Set(predicted.map(\.id))
+            let suggestible = split.rest.filter { !predictedIDs.contains($0.id) }
             let suggested =
-                showsSuggestions ? suggestions(from: split.rest, usage: usage, hotKeys: hotKeys) : []
-            let shown = Set((split.favorites + suggested).map(\.id))
+                showsSuggestions ? suggestions(from: suggestible, usage: usage, hotKeys: hotKeys) : []
+            let shown = Set((split.favorites + suggested).map(\.id)).union(predictedIDs)
             let rest = byUsage(visible.filter { !shown.contains($0.id) }, usage: usage)
             // Above Suggestions: a meeting is worth opening only until it ends.
             let meetings = rest.filter { $0.kind == .meeting }
             return Results(
                 entries: split.favorites + meetings + suggested + rest.filter { $0.kind != .meeting },
                 favoriteCount: split.favorites.count, meetingCount: meetings.count,
-                suggestionCount: suggested.count)
+                suggestionCount: suggested.count, predicted: predicted)
         }
+    }
+
+    /// What Smart Suggestions may offer: nothing that asks first, quits or needs typing.
+    func predictable(visibility: VisibilityStore) -> [String] {
+        searchEntries.filter { entry in
+            guard entry.isPrimaryInstallation, isSuggestible(entry), visibility.isVisible(entry) else {
+                return false
+            }
+            if let command = CommandCatalog.command(for: entry) {
+                return !command.isQueryDriven && command != .quit
+            }
+            guard entry.kind == .systemAction else { return true }
+            return SystemActionCatalog.action(forEntryID: entry.id)?.confirmation == SystemAction.Confirmation.none
+        }.map(\.preferenceKey)
     }
 
     private var sensitivity: SearchSensitivity { settings?.rootSearchSensitivity ?? .default }
@@ -851,14 +874,15 @@ final class AppIndex {
     }
 
     /// Meetings keep their own card, AI is never pushed, and Tinycast opening itself goes nowhere.
+    private func isSuggestible(_ entry: AppEntry) -> Bool {
+        entry.kind != .meeting && entry.settingsOwner != .ai
+            && !(entry.bundleID?.hasPrefix(Self.ownBundlePrefix) ?? false)
+    }
+
     private func suggestions(
         from entries: [AppEntry], usage: LauncherRankingStore.Snapshot, hotKeys: HotKeyManager
     ) -> [AppEntry] {
-        let eligible = entries.filter {
-            $0.kind != .meeting && $0.settingsOwner != .ai
-                && !($0.bundleID?.hasPrefix(Self.ownBundlePrefix) ?? false)
-        }
-        return LauncherSuggestions.select(from: eligible, now: usage.now) { entry in
+        LauncherSuggestions.select(from: entries.filter(isSuggestible), now: usage.now) { entry in
             LauncherSuggestions.Traits(
                 signals: signals(for: entry, usage: usage), installedAt: entry.installedAt,
                 hasHotKey: entry.hotKeyAction.flatMap(hotKeys.binding(for:)) != nil,
@@ -866,7 +890,7 @@ final class AppIndex {
         }
     }
 
-    private static let ownBundlePrefix = "au.kranz.edcast"
+    static let ownBundlePrefix = "au.kranz.edcast"
 
     private func signals(
         for entry: AppEntry, usage: LauncherRankingStore.Snapshot

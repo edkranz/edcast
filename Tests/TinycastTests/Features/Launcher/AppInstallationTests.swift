@@ -41,6 +41,35 @@ extension LauncherSuite {
             #expect(subtitle.contains(folder))
         }
 
+        @Test func rightNowTakesItsItemsFromTheSectionsBelowButNotFromFavorites() async throws {
+            let apps = try await Installations()
+            let utility = try #require(apps.launcher.index.apps.first { $0.url == apps.utility })
+            let predicted = [apps.bundleID, utility.preferenceKey, "com.example.gone"]
+            apps.launcher.favorites.replace(keys: [apps.bundleID])
+
+            let results = apps.launcher.results("", predicted: predicted)
+            #expect(results.predicted.map(\.preferenceKey) == [apps.bundleID, utility.preferenceKey])
+            #expect(results.favoriteCount == 1)
+            #expect(results.entries.first?.bundleID == apps.bundleID)
+            #expect(!results.entries.contains { $0.id == utility.id })
+            #expect(apps.launcher.results("Utility", predicted: predicted).predicted.isEmpty)
+
+            apps.launcher.visibility.setItemVisible(false, for: utility)
+            #expect(apps.launcher.results("", predicted: predicted).predicted.count == 1)
+        }
+
+        @Test func rightNowNeverOffersWhatQuitsAsksOrNeedsTyping() async throws {
+            let apps = try await Installations()
+            let offered = Set(apps.launcher.index.predictable(visibility: apps.launcher.visibility))
+            #expect(offered.contains(apps.bundleID))
+            #expect(offered.contains("system-action:lock-screen"))
+            #expect(!offered.contains("system-action:restart"))
+            #expect(!offered.contains("system-action:empty-trash"))
+            for command in [CommandID.quit, .openInBrowser, .quickAI] {
+                #expect(!offered.contains(CommandCatalog.makeEntry(command).preferenceKey))
+            }
+        }
+
         @Test func aDistinctVersionNeedsNoFolderAndASingleInstallationNeedsNoSubtitle() async throws {
             let apps = try await Installations()
             let older = try #require(
@@ -322,9 +351,10 @@ extension LauncherSuite {
                 await index.refresh()
             }
 
-            func results(_ query: String) -> AppIndex.Results {
+            func results(_ query: String, predicted: [String] = []) -> AppIndex.Results {
                 index.orderedResults(
-                    query: query, visibility: visibility, favorites: favorites, hotKeys: hotKeys)
+                    query: query, visibility: visibility, favorites: favorites, hotKeys: hotKeys,
+                    predicted: predicted)
             }
         }
 

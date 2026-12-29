@@ -44,6 +44,7 @@ are not changed.
 | Search Screenshots, a grid of the screenshot folder  | `Features/Screenshots/`                                       | [screenshots.md](docs/features/screenshots.md) |
 | Launcher animations, their speed, opening position   | `Palette/PaletteAnimation.swift`, `PaletteWarp.swift`, `PaletteTransition.swift`, `PaletteOpeningPosition.swift` | [palette.md](docs/features/palette.md) |
 | Corner rounding                                      | `Palette/PaletteCornerRadius.swift`, `DesignSystem/PillShape.swift` | [ui.md](docs/ui.md)                |
+| Smart Suggestions: predict what you open next        | `Features/Habits/`, `LauncherScreen.swift`, `LauncherList.swift` | [habits.md](docs/features/habits.md) |
 
 **The app does not contact Tinycast's servers on its own.** The update check asks GitHub for the releases of
 `edkranz/edcast`. Exchange rates come straight from the public daily table

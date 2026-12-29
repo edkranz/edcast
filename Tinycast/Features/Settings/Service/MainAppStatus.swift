@@ -47,6 +47,7 @@ struct MainAppStatus: Codable, Equatable, Sendable {
     var hiddenCommands: Set<CommandID> = []
     var unlistedCommands: Set<CommandID> = []
     var launcherRankingIsEmpty = true
+    var habits = HabitSummary()
     var hyperKey = HyperKey()
     var modifierTapsNeedAccessibility = false
     var snippetsNeedAccessibility = false

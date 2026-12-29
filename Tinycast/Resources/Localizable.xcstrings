@@ -29978,6 +29978,110 @@
         }
       }
     },
+    "Clear everything Smart Suggestions has learned?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles löschen, was „Intelligente Vorschläge“ gelernt hat?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar todo lo que ha aprendido «Sugerencias inteligentes»?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer tout ce que « Suggestions intelligentes » a appris ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「スマート候補」が学習した内容をすべて消去しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘스마트 제안’에서 학습한 내용을 모두 지우시겠습니까?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar tudo o que “Sugestões inteligentes” aprendeu?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить всё, что изучил раздел «Умные предложения»?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要清除“智能建议”学到的所有内容吗？"
+          }
+        }
+      }
+    },
+    "Clear Learned Habits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelernte Gewohnheiten löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar hábitos aprendidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les habitudes apprises"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習した習慣を消去"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "학습한 습관 지우기"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar hábitos aprendidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить изученные привычки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除已学习的习惯"
+          }
+        }
+      }
+    },
     "CPU" : {
       "localizations" : {
         "de" : {
@@ -74581,6 +74685,58 @@
         }
       }
     },
+    "Learned habits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelernte Gewohnheiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hábitos aprendidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitudes apprises"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習した習慣"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "학습한 습관"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hábitos aprendidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изученные привычки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已学习的习惯"
+          }
+        }
+      }
+    },
     "Learned privately from the results you pick." : {
       "localizations" : {
         "de" : {
@@ -74681,6 +74837,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按使用习惯排序"
+          }
+        }
+      }
+    },
+    "Learns from when and where you open things. Everything stays on this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernt, wann und in welchem Zusammenhang du etwas öffnest. Alles bleibt auf diesem Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprende de cuándo y dónde abres las cosas. Todo se queda en este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprend quand et dans quel contexte vous ouvrez vos éléments. Tout reste sur ce Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつ、どのような状況で項目を開くかを学習します。データはすべてこのMacに保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제 어떤 상황에서 항목을 여는지 학습합니다. 모든 데이터는 이 Mac에만 저장됩니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprende quando e em que contexto você abre as coisas. Tudo fica neste Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитывает, когда и в какой ситуации вы что-то открываете. Все данные остаются на этом Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学习你在何时何种情况下打开项目。所有数据都保留在这台 Mac 上。"
           }
         }
       }
@@ -82316,6 +82524,58 @@
         }
       }
     },
+    "Needed to see websites and badges." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforderlich, um Websites und Kennzeichen zu erkennen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesario para ver los sitios web y los globos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessaire pour voir les sites web et les pastilles."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトとバッジの確認に必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "웹사이트와 배지를 확인하는 데 필요합니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necessário para ver sites e emblemas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно, чтобы видеть сайты и наклейки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于识别网站和标记。"
+          }
+        }
+      }
+    },
     "Needs Full Disk Access, which Tinycast doesn’t request. Grant it in System Settings › Privacy & Security to include this item." : {
       "localizations" : {
         "de" : {
@@ -88872,6 +89132,64 @@
         }
       }
     },
+    "Not showing yet: right %lld%% of the time, against %lld%% for your most-used items." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird noch nicht angezeigt: Trefferquote %1$lld %%, bei deinen meistgenutzten Objekten %2$lld %%."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not showing yet: right %1$lld%% of the time, against %2$lld%% for your most-used items."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se muestra: acierta el %1$lld %% de las veces, frente al %2$lld %% de lo que más usas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore affiché : %1$lld %% de réussite, contre %2$lld %% pour vos éléments les plus utilisés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ表示されません。的中率は%1$lld%%で、よく使う項目の%2$lld%%に及びません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 표시되지 않습니다. 적중률은 %1$lld%%이고, 자주 사용하는 항목은 %2$lld%%입니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não aparece: acerta %1$lld%% das vezes, contra %2$lld%% dos itens mais usados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не показывается: точность %1$lld %%, у самых используемых объектов — %2$lld %%."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未显示：准确率为 %1$lld%%，最常用项目为 %2$lld%%。"
+          }
+        }
+      }
+    },
     "Not Synced" : {
       "localizations" : {
         "de" : {
@@ -89650,6 +89968,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "笔记已关闭"
+          }
+        }
+      }
+    },
+    "Nothing is recorded while predictions are off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange Vorhersagen deaktiviert sind, wird nichts aufgezeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registra nada mientras las predicciones están desactivadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est enregistré tant que les prédictions sont désactivées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予測がオフの間は何も記録されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예측이 꺼져 있는 동안에는 아무것도 기록하지 않습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é registrado enquanto as previsões estão desativadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока предсказания выключены, ничего не записывается."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭预测时不会记录任何内容。"
           }
         }
       }
@@ -91054,6 +91424,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未选择任何内容。"
+          }
+        }
+      }
+    },
+    "Notices which website is open and which apps have a badge in the Dock. Nothing else is read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkennt, welche Website geöffnet ist und welche Apps im Dock ein Kennzeichen haben. Sonst wird nichts gelesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detecta qué sitio web está abierto y qué apps tienen un globo en el Dock. No se lee nada más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détecte quel site web est ouvert et quelles apps ont une pastille dans le Dock. Rien d’autre n’est lu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いているWebサイトと、Dockでバッジが付いているアプリを確認します。それ以外は読み取りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있는 웹사이트와 Dock에서 배지가 있는 앱을 확인합니다. 그 외에는 아무것도 읽지 않습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percebe qual site está aberto e quais apps têm um emblema no Dock. Nada mais é lido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определяет, какой сайт открыт и у каких приложений есть наклейка в Dock. Больше ничего не читается."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别打开的网站以及程序坞中带有标记的 App。不会读取其他任何内容。"
           }
         }
       }
@@ -99338,6 +99760,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在计时结束时发送通知"
+          }
+        }
+      }
+    },
+    "Predict what you'll open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhersagen, was du öffnest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predecir lo que abrirás"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prédire ce que vous allez ouvrir"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に開く項目を予測"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열 항목 예측"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prever o que você vai abrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предсказывать, что вы откроете"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预测你要打开的项目"
           }
         }
       }
@@ -109322,6 +109796,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右"
+          }
+        }
+      }
+    },
+    "Right %lld%% of the time over %lld launches, against %lld%% for your most-used items." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trefferquote %1$lld %% bei %2$lld Starts, bei deinen meistgenutzten Objekten %3$lld %%."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right %1$lld%% of the time over %2$lld launches, against %3$lld%% for your most-used items."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acierta el %1$lld %% de las veces en %2$lld aperturas, frente al %3$lld %% de lo que más usas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld %% de réussite sur %2$lld ouvertures, contre %3$lld %% pour vos éléments les plus utilisés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld回の起動で的中率は%1$lld%%です。よく使う項目の場合は%3$lld%%です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld회 실행에서 적중률은 %1$lld%%이고, 자주 사용하는 항목은 %3$lld%%입니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerta %1$lld%% das vezes em %2$lld aberturas, contra %3$lld%% dos itens mais usados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точность %1$lld %% (запусков: %2$lld), у самых используемых объектов — %3$lld %%."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %2$lld 次启动中准确率为 %1$lld%%，最常用项目为 %3$lld%%。"
           }
         }
       }
@@ -121402,6 +121934,58 @@
         }
       }
     },
+    "Smart Suggestions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Vorschläge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerencias inteligentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestions intelligentes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スマート候補"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스마트 제안"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugestões inteligentes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Умные предложения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能建议"
+          }
+        }
+      }
+    },
     "Smileys & People" : {
       "localizations" : {
         "de" : {
@@ -123387,6 +123971,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无状态"
+          }
+        }
+      }
+    },
+    "Still learning. Launches so far: %lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernt noch. Bisherige Starts: %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún está aprendiendo. Aperturas hasta ahora: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprentissage en cours. Ouvertures jusqu’ici : %lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習中です。これまでの起動回数: %lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 학습 중입니다. 지금까지 실행 횟수: %lld."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda aprendendo. Aberturas até agora: %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обучение продолжается. Запусков: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍在学习。目前启动次数：%lld。"
           }
         }
       }
@@ -133053,6 +133689,58 @@
         }
       }
     },
+    "The website open in these is never read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die in diesen Apps geöffnete Website wird nie gelesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sitio web abierto en estas apps nunca se lee."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le site web ouvert dans ces apps n’est jamais lu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらのアプリで開いているWebサイトは読み取りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱에서 열려 있는 웹사이트는 읽지 않습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O site aberto nestes apps nunca é lido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт, открытый в этих приложениях, никогда не читается."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绝不会读取在这些 App 中打开的网站。"
+          }
+        }
+      }
+    },
     "Their menus are never searched." : {
       "localizations" : {
         "de" : {
@@ -133465,6 +134153,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "三等分"
+          }
+        }
+      }
+    },
+    "This deletes the record of what you opened and when. The learned ranking stays." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dadurch wird gelöscht, was du wann geöffnet hast. Die Sortierung nach Nutzung bleibt erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borra el registro de lo que abriste y cuándo. El orden según tus hábitos se conserva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le relevé de ce que vous avez ouvert, et quand, sera supprimé. Le classement selon vos habitudes est conservé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いた項目と日時の記録が削除されます。使用状況に応じた並び順は残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무엇을 언제 열었는지에 대한 기록이 삭제됩니다. 사용 패턴에 따른 정렬은 유지됩니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso apaga o registro do que você abriu e quando. A ordenação por hábitos de uso permanece."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будет удалена запись о том, что и когда вы открывали. Сортировка с учётом привычек сохранится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会删除你打开过的项目及时间记录。按使用习惯排序会保留。"
           }
         }
       }
@@ -145308,6 +146048,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用偏好间距"
+          }
+        }
+      }
+    },
+    "Use websites and badges" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websites und Kennzeichen verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar sitios web y globos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser les sites web et les pastilles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトとバッジを使用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "웹사이트 및 배지 사용"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar sites e emblemas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитывать сайты и наклейки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用网站和标记"
           }
         }
       }

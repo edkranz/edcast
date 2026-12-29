@@ -162,6 +162,8 @@ struct GeneralSettingsView: View {
                 SettingsSectionHeader(.generalSearch)
             }
 
+            PredictionsSettingsSection()
+
             AllowedDeepLinksSection()
         }
         .formStyle(.grouped)

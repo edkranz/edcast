@@ -71,6 +71,17 @@ extension PaletteSuite {
             #expect(Array(list.rows.dropFirst(firstFavorite)) == [.file(file), .entry(app), .entry(result)])
         }
 
+        @Test func smartSuggestionsSitAboveTheFavoritesTheyMayRepeat() {
+            let mail = entry("Mail", kind: .application)
+            let notes = entry("Notes", kind: .application)
+            let list = LauncherScreen.makeRows(
+                hasWidgets: true, card: nil, predictions: [mail, notes], favorites: [.entry(mail)],
+                results: [], files: [], fallbacks: [])
+            #expect(list.rows == [.widgets, .prediction(mail), .prediction(notes), .entry(mail)])
+            #expect(list.entryStart == 3)
+            #expect(Set(list.rows.map(\.id)).count == list.rows.count)
+        }
+
         @Test func returningToSearchFollowsTheCommandWhenItsVisitChangesTheOrder() throws {
             let calculator = LauncherScreen.Row.entry(CommandCatalog.makeEntry(.calculatorHistory))
             let clipboard = LauncherScreen.Row.entry(CommandCatalog.makeEntry(.clipboardHistory))

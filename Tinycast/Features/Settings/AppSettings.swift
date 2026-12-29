@@ -124,6 +124,23 @@ final class AppSettings {
         }
     }
 
+    /// Smart Suggestions, and the log it learns from: neither runs without the other.
+    var launcherShowsPredictions: Bool {
+        didSet {
+            defaults.set(launcherShowsPredictions, forKey: Key.launcherShowsPredictions.rawValue)
+        }
+    }
+
+    /// Consent to see which website is open and which apps have a badge in the Dock.
+    var predictionsReadOtherApps: Bool {
+        didSet { defaults.set(predictionsReadOtherApps, forKey: Key.predictionsReadOtherApps.rawValue) }
+    }
+
+    /// Browsers whose open website is never read, by bundle ID.
+    var predictionsExcludedApps: [String] {
+        didSet { defaults.set(predictionsExcludedApps, forKey: Key.predictionsExcludedApps.rawValue) }
+    }
+
     /// How loose a fuzzy root-search hit may be and still show.
     var rootSearchSensitivity: SearchSensitivity {
         didSet {
@@ -844,6 +861,9 @@ final class AppSettings {
         case .compactBarCommands: adopt(\.compactBarCommands, from: stored)
         case .searchScopes: adopt(\.searchScopes, from: stored)
         case .launcherShowsSuggestions: adopt(\.launcherShowsSuggestions, from: stored)
+        case .launcherShowsPredictions: adopt(\.launcherShowsPredictions, from: stored)
+        case .predictionsReadOtherApps: adopt(\.predictionsReadOtherApps, from: stored)
+        case .predictionsExcludedApps: adopt(\.predictionsExcludedApps, from: stored)
         case .rootSearchSensitivity: adopt(\.rootSearchSensitivity, from: stored)
         case .openOnCursorScreen: adopt(\.openOnCursorScreen, from: stored)
         case .autoSwitchInputSource: adopt(\.autoSwitchInputSourceID, from: stored)
@@ -1057,6 +1077,12 @@ final class AppSettings {
         launcherShowsSuggestions =
             defaults.object(forKey: Key.launcherShowsSuggestions.rawValue) == nil
             || defaults.bool(forKey: Key.launcherShowsSuggestions.rawValue)
+        launcherShowsPredictions =
+            defaults.object(forKey: Key.launcherShowsPredictions.rawValue) == nil
+            || defaults.bool(forKey: Key.launcherShowsPredictions.rawValue)
+        predictionsReadOtherApps = defaults.bool(forKey: Key.predictionsReadOtherApps.rawValue)
+        predictionsExcludedApps =
+            defaults.stringArray(forKey: Key.predictionsExcludedApps.rawValue) ?? []
         rootSearchSensitivity =
             defaults.string(forKey: Key.rootSearchSensitivity.rawValue)
             .flatMap(SearchSensitivity.init) ?? .default

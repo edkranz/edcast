@@ -60,10 +60,11 @@ final class LauncherCoordinator {
     // MARK: - Activation
 
     func launch(
-        _ app: AppEntry, searchQuery: String? = nil, arguments: [String: String] = [:]
+        _ app: AppEntry, searchQuery: String? = nil, arguments: [String: String] = [:],
+        rowID: String? = nil
     ) {
         // Recording the visit can move this row before the user returns to the launcher.
-        core.palette.launchingEntryID = app.id
+        core.palette.launchingEntryID = rowID ?? app.id
         defer { core.palette.launchingEntryID = nil }
         let extensionCommand = app.kind == .extensionCommand ? ExtensionCommandID(entryID: app.id) : nil
         // A category word is no search for the row: learning it would rank the row under "s".
@@ -78,6 +79,8 @@ final class LauncherCoordinator {
                     ? nil : query
             }
             ranking.visit(itemKey: app.preferenceKey, query: term)
+            // A meeting happens once, so opening it teaches nothing about the next one.
+            if app.kind != .meeting { core.habits.launched(app.preferenceKey) }
         }
         // Commands dispatch before the palette hides: mode-switching commands keep it open.
         if app.kind == .command {
@@ -315,6 +318,7 @@ final class LauncherCoordinator {
 
     func resetRanking(for app: AppEntry) {
         ranking.reset(itemKey: app.preferenceKey)
+        core.habits.forget(app.preferenceKey)
     }
 
     func showInFinder(_ app: AppEntry) {

@@ -17,6 +17,7 @@ struct SettingsAnchor: Hashable, Codable, Sendable {
 extension SettingsAnchor {
     static let generalGlobalShortcuts = Self(tab: .general, title: "Global Shortcuts")
     static let generalSearch = Self(tab: .general, title: "Search")
+    static let generalPredictions = Self(tab: .general, title: "Smart Suggestions")
     static let generalHyperKey = Self(tab: .general, title: "Hyper Key")
     static let generalAppearance = Self(tab: .general, title: "Appearance")
     static let generalCompactShortcuts = Self(tab: .general, title: "Compact Shortcuts")

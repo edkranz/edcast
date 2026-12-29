@@ -130,6 +130,12 @@ enum SettingsBackupCoverage {
             "Accompanies the camera choice, which stays on this Mac.",
         AppSettingsKey.cameraOutputMirrored.rawValue:
             "Accompanies the camera choice, which stays on this Mac.",
+        AppSettingsKey.launcherShowsPredictions.rawValue:
+            "Starts a log of what is opened on this Mac; an import must not switch that on.",
+        AppSettingsKey.predictionsReadOtherApps.rawValue:
+            "Doubles as consent to look at other apps; an import must not grant that.",
+        AppSettingsKey.predictionsExcludedApps.rawValue:
+            "Narrows what this Mac may read; an import must not widen it again.",
         AppSettingsKey.timersShowInMenuBar.rawValue: Self.edcastLook,
         AppSettingsKey.homeRoomsShowInLauncher.rawValue: Self.edcastLook,
         AppSettingsKey.homeLauncherDevices.rawValue:

@@ -8,8 +8,9 @@ struct LauncherList: View {
     let results: [AppEntry]
     /// The flat row id the screen has selected, not an entry id: a fallback can repeat a result.
     let selectedRowID: String?
+    let predictions: [AppEntry]
     let favorites: [FavoritesStore.Item]
-    /// True once something is typed: the first ten results carry ⌘1…⌘0 instead of the favorites.
+    /// True once something is typed: the first ten results carry ⌘1…⌘0 instead of the pinned rows.
     let numbersResults: Bool
     let meetingCount: Int
     let suggestionCount: Int
@@ -26,6 +27,8 @@ struct LauncherList: View {
     var onCardActions: () -> Void = {}
     let onActivate: (AppEntry) -> Void
     let onActions: (AppEntry) -> Void
+    let onActivatePrediction: (Int) -> Void
+    let onPredictionActions: (Int) -> Void
     let onActivateFavorite: (Int) -> Void
     let onFavoriteActions: (Int) -> Void
     let onDropped: () -> Void
@@ -81,6 +84,7 @@ struct LauncherList: View {
         case fallbackHeader(String)
         case card(LeadCard)
         case app(AppEntry)
+        case prediction(AppEntry, index: Int)
         case favorite(FavoritesStore.Item, index: Int)
         case file(FileSearchResult, index: Int)
         case fallback(AppEntry, index: Int)
@@ -90,6 +94,8 @@ struct LauncherList: View {
             case .fallbackHeader: return "fallback-header"
             case .card(let card): return card.rowID
             case .app(let app): return app.id
+            case .prediction(let prediction, _):
+                return LauncherScreen.Row.predictionID(prediction)
             case .favorite(let favorite, _): return favorite.id
             case .file(let result, _): return "file-" + result.id
             case .fallback(let app, _): return "fallback-" + app.id
@@ -100,7 +106,9 @@ struct LauncherList: View {
     private var firstRowSelected: Bool {
         if selectedWidget != nil { return true }
         if card != nil { return cardSelected }
-        return selectedRowID != nil && selectedRowID == (favorites.first?.id ?? results.first?.id)
+        let predicted = predictions.first.map(LauncherScreen.Row.predictionID)
+        return selectedRowID != nil
+            && selectedRowID == (predicted ?? favorites.first?.id ?? results.first?.id)
     }
 
     private var fileRows: [Row] {
@@ -127,6 +135,10 @@ struct LauncherList: View {
         let rest = results.dropFirst(pinnedCount + matchCount)
         var grouped: [AppEntry.Kind: [AppEntry]] = [:]
         for app in rest { grouped[app.kind, default: []].append(app) }
+        if !predictions.isEmpty {
+            rows.append(.header(String(localized: "Smart Suggestions")))
+            rows.append(contentsOf: predictions.enumerated().map { .prediction($1, index: $0) })
+        }
         if !favorites.isEmpty {
             rows.append(.header(String(localized: "Favorites")))
             rows.append(
@@ -172,7 +184,7 @@ struct LauncherList: View {
         for row in rows {
             switch row {
             case .header, .fallbackHeader, .card: continue
-            case .app, .favorite, .file, .fallback:
+            case .app, .prediction, .favorite, .file, .fallback:
                 guard let digit = FavoriteSlots.digit(at: slots.count) else { return slots }
                 slots[row.id] = digit
             }
@@ -185,8 +197,8 @@ struct LauncherList: View {
         let slots = resultSlots(rows)
         let topPadding = widgetsOnly ? metrics.size.compactHeight + metrics.spacing.md : metrics.spacing.xs
         return Group {
-            if widgetSlots.isEmpty && results.isEmpty && favorites.isEmpty && card == nil && files == nil
-                && fallbacks == nil
+            if widgetSlots.isEmpty && results.isEmpty && predictions.isEmpty && favorites.isEmpty
+                && card == nil && files == nil && fallbacks == nil
             {
                 EmptyResults(text: String(localized: "No apps found"))
             } else {
@@ -228,6 +240,19 @@ struct LauncherList: View {
                                     .onRowTap(drag: drag(for: app)) { onActivate(app) }
                                     .onRightClick { onActions(app) }
                                     .selectionFrame(app.id == selectedRowID)
+                                case .prediction(let prediction, let index):
+                                    AppRow(
+                                        app: prediction,
+                                        selected: row.id == selectedRowID,
+                                        running: runningApps.isRunning(prediction),
+                                        slot: FavoriteSlots.digit(at: index)
+                                    )
+                                    .contentShape(Rectangle())
+                                    .onRowTap(drag: drag(for: prediction)) {
+                                        onActivatePrediction(index)
+                                    }
+                                    .onRightClick { onPredictionActions(index) }
+                                    .selectionFrame(row.id == selectedRowID)
                                 case .favorite(let favorite, let index):
                                     favoriteRow(favorite, index: index)
                                         .contentShape(Rectangle())
@@ -279,7 +304,7 @@ struct LauncherList: View {
 
     @ViewBuilder
     private func favoriteRow(_ favorite: FavoritesStore.Item, index: Int) -> some View {
-        let slot = FavoriteSlots.digit(at: index)
+        let slot = FavoriteSlots.digit(at: predictions.count + index)
         switch favorite {
         case .entry(let entry):
             AppRow(
