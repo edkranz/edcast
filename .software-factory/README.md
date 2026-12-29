@@ -50,9 +50,9 @@ you pushed there goes out with it.
 - **A failed release stops the factory.** It opens a `factory:incident` issue, and nothing is built until you close it.
 - **Limits:** one build at a time, 6 a day, 2 repairs and 3 conflict merges for each PR.
 
-Nine tests are skipped on GitHub only, because its virtual Mac has no text recognition and draws no off-screen text
-field: the ones in `runner-skips.txt`. Run the suite on your Mac after a change to clipboard text recognition or to
-the form inputs. Up to three failed tests get one more try, because a few suites race a clock on a slow runner.
+Ten tests are skipped on GitHub only: the ones in `runner-skips.txt`. Its virtual Mac has no text recognition, draws no
+off-screen text field, and rounds a half-point column to a whole pixel because its display is not Retina. Run the suite
+on your Mac after a change to clipboard text recognition, the form inputs or an extension's form. Up to three failed tests get one more try, because a few suites race a clock on a slow runner.
 
 What it cannot do is look at the app. A change to the UI is checked by the tests and by reading the code, so an
 installed copy can get something that works and looks wrong. To undo a release, revert its commit on `main` and run
